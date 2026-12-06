@@ -99,14 +99,23 @@ dialog input,dialog select,dialog textarea{width:100%;min-width:0;display:block;
 
 <dialog id="ldlg">
 <form id="lform">
-  <h2>Вхід до спільного планера</h2>
-  <p class="mut">Введіть пароль один раз — цей пристрій запам'ятає вхід, і записи синхронізуватимуться між усіма вашими пристроями.</p>
+  <h2>Вхід до планера</h2>
+  <div class="bar" id="lmode">
+    <button type="button" data-m="shared" aria-pressed="true">Спільний пароль</button>
+    <button type="button" data-m="own" aria-pressed="false">Особистий профіль</button>
+  </div>
+  <p class="mut" id="lhint"></p>
   <input type="email" name="username" autocomplete="username" hidden readonly>
+  <label id="lemailWrap" hidden>Email<input name="email" type="email" autocomplete="username"></label>
   <label>Пароль<input name="pw" type="password" autocomplete="current-password" required></label>
   <div class="warn" id="lerr" role="alert"></div>
   <div class="actions">
     <button type="button" id="lcancel">Лише в цьому браузері</button>
     <button class="pri" id="lgo">Увійти</button>
+  </div>
+  <div class="actions" id="lown" hidden style="justify-content:space-between;margin-top:8px">
+    <button type="button" id="lswitch"></button>
+    <button type="button" id="lreset">Забули пароль?</button>
   </div>
 </form>
 </dialog>
@@ -375,12 +384,14 @@ async function loadFirebase(){
     db:fs.initializeFirestore(a,{localCache:fs.persistentLocalCache({tabManager:fs.persistentMultipleTabManager()})})};
 }
 function stopCloud(){if(unsub){unsub();unsub=null}store=null;items=new Map();$("add").disabled=true}
-function startCloud(){
+function startCloud(user){
   stopCloud();
-  const col=fb.collection(fb.db,"items");
+  // спільний акаунт — спільна колекція; особистий профіль — окрема колекція користувача
+  const shared=user.email===SHARED_EMAIL;
+  const col=shared?fb.collection(fb.db,"items"):fb.collection(fb.db,"users",user.uid,"items");
   const timer=setTimeout(()=>$("status").textContent="Поки не вдається отримати записи. Перевірте інтернет.",10000);
   let first=true,migrated=false;
-  setCloudBtn("Вийти");
+  setCloudBtn("Вийти");$("cloud").title=shared?"Спільний пароль":user.email;
   unsub=fb.onSnapshot(col,{includeMetadataChanges:true},snap=>{
     items=new Map();snap.docs.forEach(d=>{const x=clean(d.id,d.data());if(x)items.set(d.id,x)});
     if(!snap.metadata.fromCache)clearTimeout(timer);
@@ -405,23 +416,50 @@ function startCloud(){
     render();
   });
 }
+const lf=$("lform").elements;
+let lmode="shared";
+function setMode(m){
+  lmode=m;const own=m!=="shared";
+  document.querySelectorAll("#lmode [data-m]").forEach(b=>b.ariaPressed=(b.dataset.m==="shared")!==own);
+  $("lemailWrap").hidden=!own;lf.email.required=own;$("lown").hidden=!own;$("lreset").hidden=m==="new";
+  $("lgo").textContent=m==="new"?"Створити акаунт":"Увійти";
+  $("lswitch").textContent=m==="new"?"Вже є профіль? Увійти":"Немає профілю? Створити";
+  lf.pw.autocomplete=m==="new"?"new-password":"current-password";
+  $("lhint").textContent=m==="shared"?"Один пароль для всіх ваших пристроїв — спільні записи. Пристрій запам'ятає вхід.":
+    m==="new"?"Створіть особистий профіль: його записи бачите лише ви (пароль від 6 символів).":"Увійдіть у свій особистий профіль — записи бачите лише ви.";
+  $("lerr").textContent="";
+}
 function askLogin(){
-  $("lerr").textContent="";$("lform").reset();$("lform").elements.username.value=SHARED_EMAIL;
+  $("lform").reset();lf.username.value=SHARED_EMAIL;setMode("shared");
   if(!$("ldlg").open)$("ldlg").showModal();
 }
+document.querySelectorAll("#lmode [data-m]").forEach(b=>b.onclick=()=>setMode(b.dataset.m==="shared"?"shared":"own"));
+$("lswitch").onclick=()=>setMode(lmode==="new"?"own":"new");
 const AUTH_ERR={
-  "auth/invalid-credential":"Невірний пароль.","auth/wrong-password":"Невірний пароль.","auth/invalid-login-credentials":"Невірний пароль.",
-  "auth/user-not-found":"Спільний акаунт ще не створено у Firebase Console.","auth/operation-not-allowed":"У Firebase не ввімкнено вхід за email/паролем.",
+  "auth/invalid-credential":"Невірний email або пароль.","auth/wrong-password":"Невірний email або пароль.","auth/invalid-login-credentials":"Невірний email або пароль.",
+  "auth/user-not-found":"Акаунт не знайдено.","auth/email-already-in-use":"Такий email уже зареєстровано. Спробуйте увійти.",
+  "auth/weak-password":"Пароль закороткий (від 6 символів).","auth/invalid-email":"Невірний email.",
+  "auth/operation-not-allowed":"У Firebase не ввімкнено вхід за email/паролем.",
   "auth/too-many-requests":"Забагато спроб. Зачекайте і спробуйте пізніше.","auth/network-request-failed":"Немає з'єднання з інтернетом."
 };
 $("lform").onsubmit=async e=>{
   e.preventDefault();
+  const own=lmode!=="shared",email=own?lf.email.value.trim():SHARED_EMAIL,pw=lf.pw.value;
+  if(lmode==="new"&&email.toLowerCase()===SHARED_EMAIL)return $("lerr").textContent="Цей email зарезервовано.";
   const go=$("lgo");go.disabled=true;$("lerr").textContent="";
   try{
-    await fb.signInWithEmailAndPassword(fb.auth,SHARED_EMAIL,$("lform").elements.pw.value);
+    await(lmode==="new"?fb.createUserWithEmailAndPassword:fb.signInWithEmailAndPassword)(fb.auth,email,pw);
     signedIn=true;$("ldlg").close();
-  }catch(err){$("lerr").textContent=AUTH_ERR[err&&err.code]||"Не вдалося увійти. Спробуйте ще раз."}
+  }catch(err){
+    const c=err&&err.code;
+    $("lerr").textContent=!own&&(c==="auth/invalid-credential"||c==="auth/wrong-password"||c==="auth/invalid-login-credentials")?"Невірний пароль.":AUTH_ERR[c]||"Не вдалося увійти. Спробуйте ще раз."}
   go.disabled=false;
+};
+$("lreset").onclick=async()=>{
+  const email=lf.email.value.trim();
+  if(!email)return $("lerr").textContent="Введіть email, на який надіслати лист.";
+  try{await fb.sendPasswordResetEmail(fb.auth,email);$("lerr").textContent="Лист для скидання пароля надіслано (перевірте й «Спам»)."}
+  catch(err){$("lerr").textContent=AUTH_ERR[err&&err.code]||"Не вдалося надіслати лист."}
 };
 $("lcancel").onclick=()=>$("ldlg").close();
 // Закриття вікна без входу (Скасувати / Esc) — працюємо локально
@@ -452,7 +490,7 @@ async function init(){
   catch(e){$("status").textContent="Не вдалося підключити хмару. Записи зберігаються лише в цьому браузері.";return localStore()}
   // Сесія зберігається на пристрої: пароль потрібен лише при першому вході.
   fb.onAuthStateChanged(fb.auth,u=>{
-    if(u){signedIn=true;startCloud()}
+    if(u){signedIn=true;startCloud(u)}
     else{
       const was=signedIn;signedIn=false;stopCloud();
       if(was){localStore()}else askLogin();
