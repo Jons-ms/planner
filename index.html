@@ -63,6 +63,7 @@ dialog input,dialog select,dialog textarea{width:100%;min-width:0;display:block;
     <button id="pdf" hidden>Завантажити PDF</button>
     <button id="png" hidden>Завантажити фото</button>
     <button id="ics" hidden>Експорт у календар (.ics)</button>
+    <button id="cloud" hidden>Увійти</button>
     <button class="pri" id="add" disabled>+ Додати</button>
   </div>
 </header>
@@ -92,6 +93,20 @@ dialog input,dialog select,dialog textarea{width:100%;min-width:0;display:block;
     <button type="button" class="del" id="del">Видалити</button>
     <button type="button" id="cancel">Скасувати</button>
     <button class="pri">Зберегти</button>
+  </div>
+</form>
+</dialog>
+
+<dialog id="ldlg">
+<form id="lform">
+  <h2>Вхід до спільного планера</h2>
+  <p class="mut">Введіть пароль один раз — цей пристрій запам'ятає вхід, і записи синхронізуватимуться між усіма вашими пристроями.</p>
+  <input type="email" name="username" autocomplete="username" hidden readonly>
+  <label>Пароль<input name="pw" type="password" autocomplete="current-password" required></label>
+  <div class="warn" id="lerr" role="alert"></div>
+  <div class="actions">
+    <button type="button" id="lcancel">Лише в цьому браузері</button>
+    <button class="pri" id="lgo">Увійти</button>
   </div>
 </form>
 </dialog>
@@ -328,13 +343,94 @@ function clean(id,v){
   return{id,title:v.title,date:v.date,type:TYPES[v.type]?v.type:"task",start:t(v.start),end:t(v.end),note:typeof v.note==="string"?v.note:"",done:v.done===true};
 }
 function ready(s,msg){store=s;$("add").disabled=false;$("status").textContent=msg;render()}
+const LOCAL_KEY="planner30";
+const readLocal=()=>{const out=[];try{JSON.parse(localStorage.getItem(LOCAL_KEY)||"[]").forEach(v=>{const x=clean(v&&v.id,v);if(x)out.push(x)})}catch(e){}return out};
 function localStore(){
-  const K="planner30";
-  try{JSON.parse(localStorage.getItem(K)||"[]").forEach(v=>{const x=clean(v.id,v);if(x)items.set(x.id,x)})}catch(e){}
-  let ok=true;
-  const flush=()=>{try{localStorage.setItem(K,JSON.stringify([...items.values()]))}catch(e){ok=false;$("status").textContent="Увага: браузер не дозволяє зберігати, записи зникнуть після закриття."}render()};
+  if(store)return;
+  items=new Map();readLocal().forEach(x=>items.set(x.id,x));
+  const flush=()=>{try{localStorage.setItem(LOCAL_KEY,JSON.stringify([...items.values()]))}catch(e){$("status").textContent="Увага: браузер не дозволяє зберігати, записи зникнуть після закриття."}render()};
   ready({put:async x=>{items.set(x.id,x);flush()},remove:async id=>{items.delete(id);flush()}},"Записи зберігаються лише в цьому браузері.");
+  setCloudBtn("Увійти до хмари");
 }
+
+// ---- Firebase / Firestore ----
+const FIREBASE_CONFIG={
+  apiKey:"AIzaSyAglIS9HO1JL3vVVxw3uQsD5hzPSu9geDM",
+  authDomain:"jlab-planner.firebaseapp.com",
+  projectId:"jlab-planner",
+  storageBucket:"jlab-planner.firebasestorage.app",
+  messagingSenderId:"119615432625",
+  appId:"1:119615432625:web:84c2f2e5640e1e1f4b7f90"
+};
+// Спільний акаунт: його створюють один раз у Firebase Console (Authentication → Users).
+// Користувач вводить лише пароль цього акаунта.
+const SHARED_EMAIL="planner@jlab-planner.app";
+const FB_URL="https://www.gstatic.com/firebasejs/11.0.2/";
+let fb=null, unsub=null, signedIn=false;
+function setCloudBtn(t){const b=$("cloud");b.hidden=!fb;b.textContent=t}
+async function loadFirebase(){
+  const[app,auth,fs]=await Promise.all([import(FB_URL+"firebase-app.js"),import(FB_URL+"firebase-auth.js"),import(FB_URL+"firebase-firestore.js")]);
+  const a=app.initializeApp(FIREBASE_CONFIG);
+  return{...auth,...fs,auth:auth.getAuth(a),
+    db:fs.initializeFirestore(a,{localCache:fs.persistentLocalCache({tabManager:fs.persistentMultipleTabManager()})})};
+}
+function stopCloud(){if(unsub){unsub();unsub=null}store=null;items=new Map();$("add").disabled=true}
+function startCloud(){
+  stopCloud();
+  const col=fb.collection(fb.db,"items");
+  const timer=setTimeout(()=>$("status").textContent="Поки не вдається отримати записи. Перевірте інтернет.",10000);
+  let first=true,migrated=false;
+  setCloudBtn("Вийти");
+  unsub=fb.onSnapshot(col,{includeMetadataChanges:true},snap=>{
+    items=new Map();snap.docs.forEach(d=>{const x=clean(d.id,d.data());if(x)items.set(d.id,x)});
+    if(!snap.metadata.fromCache)clearTimeout(timer);
+    if(first){
+      first=false;
+      ready({
+        put:({id,...v})=>{fb.setDoc(fb.doc(col,id),v).catch(fail);return Promise.resolve()},
+        remove:id=>{fb.deleteDoc(fb.doc(col,id)).catch(fail);return Promise.resolve()}
+      },"");
+    }else render();
+    // перше підключення до порожньої хмари: переносимо записи, що були лише в цьому браузері
+    if(!migrated&&!snap.metadata.fromCache){
+      migrated=true;
+      const old=snap.empty?readLocal():[];
+      if(old.length){old.forEach(({id,...v})=>fb.setDoc(fb.doc(col,id),v).catch(fail));
+        try{localStorage.removeItem(LOCAL_KEY)}catch(e){}
+        $("status").textContent="Локальні записи ("+old.length+") перенесено в хмару."}
+    }
+  },err=>{
+    clearTimeout(timer);stopCloud();
+    $("status").textContent=err&&err.code==="permission-denied"?"Немає доступу до бази. Перевірте правила Firestore.":"Не вдалося завантажити записи.";
+    render();
+  });
+}
+function askLogin(){
+  $("lerr").textContent="";$("lform").reset();$("lform").elements.username.value=SHARED_EMAIL;
+  if(!$("ldlg").open)$("ldlg").showModal();
+}
+const AUTH_ERR={
+  "auth/invalid-credential":"Невірний пароль.","auth/wrong-password":"Невірний пароль.","auth/invalid-login-credentials":"Невірний пароль.",
+  "auth/user-not-found":"Спільний акаунт ще не створено у Firebase Console.","auth/operation-not-allowed":"У Firebase не ввімкнено вхід за email/паролем.",
+  "auth/too-many-requests":"Забагато спроб. Зачекайте і спробуйте пізніше.","auth/network-request-failed":"Немає з'єднання з інтернетом."
+};
+$("lform").onsubmit=async e=>{
+  e.preventDefault();
+  const go=$("lgo");go.disabled=true;$("lerr").textContent="";
+  try{
+    await fb.signInWithEmailAndPassword(fb.auth,SHARED_EMAIL,$("lform").elements.pw.value);
+    signedIn=true;$("ldlg").close();
+  }catch(err){$("lerr").textContent=AUTH_ERR[err&&err.code]||"Не вдалося увійти. Спробуйте ще раз."}
+  go.disabled=false;
+};
+$("lcancel").onclick=()=>$("ldlg").close();
+// Закриття вікна без входу (Скасувати / Esc) — працюємо локально
+$("ldlg").addEventListener("close",()=>{if(!signedIn&&!store)localStore()});
+$("cloud").onclick=async()=>{
+  if(signedIn){await fb.signOut(fb.auth)}
+  else{if(store){stopCloud();$("add").disabled=true}askLogin()}
+};
+
 async function init(){
   render();
   const claude=window.claude;
@@ -352,17 +448,16 @@ async function init(){
       }
     });
   }
-  const[db,user]=claude?await Promise.all([claude.use("db"),claude.use("user")]):[null,null];
-  const uid=db&&user?await user.id():null;
-  if(!uid)return localStore();
-  const col=db.collection("data/users/"+uid);
-  const timer=setTimeout(()=>$("status").textContent="Поки не вдається отримати записи. Перевірте інтернет.",10000);
-  col.onSnapshot(snap=>{
-    items=new Map();snap.docs.forEach(d=>{const x=clean(d.id,d.data());if(x)items.set(d.id,x)});
-    if(!snap.metadata.fromCache)clearTimeout(timer);
-    if(!store)ready({put:({id,...v})=>col.doc(id).set(v),remove:id=>col.doc(id).delete()},"");
-    else{if(!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites)$("status").textContent="";render()}
-  },()=>{clearTimeout(timer);$("status").textContent="Не вдалося завантажити записи.";$("add").disabled=true;store=null;render()});
+  try{fb=await loadFirebase()}
+  catch(e){$("status").textContent="Не вдалося підключити хмару. Записи зберігаються лише в цьому браузері.";return localStore()}
+  // Сесія зберігається на пристрої: пароль потрібен лише при першому вході.
+  fb.onAuthStateChanged(fb.auth,u=>{
+    if(u){signedIn=true;startCloud()}
+    else{
+      const was=signedIn;signedIn=false;stopCloud();
+      if(was){localStore()}else askLogin();
+    }
+  });
 }
 setInterval(()=>{const now=key(new Date());if(now!==today){if(selected===today)selected=now;today=now;render()}},60000);
 init();
