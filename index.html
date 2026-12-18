@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Мій планер на 30 днів</title>
+<title>Мій планер — календар</title>
 <style>
 :root{--bg:#f4f5f2;--card:#fff;--ink:#1d2321;--mut:#66706c;--line:#dde1dc;--acc:#1f6f5c;--on:#fff;--ev:#3b66c4;--task:#c2681c;--plan:#7b52ab;--bad:#b3362d}
 @media (prefers-color-scheme:dark){:root{--bg:#131716;--card:#1c2220;--ink:#e8ece9;--mut:#9aa6a1;--line:#303936;--acc:#5cc2a7;--on:#0d1f19;--ev:#86a8f0;--task:#eda15c;--plan:#bd98e8;--bad:#f0867d}}
@@ -32,6 +32,12 @@ button:disabled{opacity:.5;cursor:default}
 .day.today .num{background:var(--acc);color:var(--on);border-radius:5px;padding:0 5px}
 .day.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 .day.we{background:var(--bg)}
+.day.past{border-style:dashed;background:transparent}.day.past>*{opacity:.5}.day.past.sel>*{opacity:.8}.group.past{opacity:.6}
+.mnav{display:flex;align-items:center;gap:8px;margin-bottom:8px}.mnav h2{margin:0;flex:1;text-align:center;font-size:20px}
+.mnav button{min-width:40px}
+.months{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:thin}
+.months button{flex:none;padding:4px 9px;font-size:13px}
+.months button.cur{border-color:var(--acc)}
 .num{font-weight:600;align-self:flex-start;white-space:nowrap}
 .chip{font-size:11px;line-height:1.3;border-left:3px solid var(--c);padding-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .done .t,.chip.done{text-decoration:line-through;opacity:.55}
@@ -60,8 +66,8 @@ dialog input,dialog select,dialog textarea{width:100%;min-width:0;display:block;
   <div class="bar">
     <button id="vGrid" aria-pressed="true">Календар</button>
     <button id="vList" aria-pressed="false">Список</button>
-    <button id="pdf" hidden>Завантажити PDF</button>
-    <button id="png" hidden>Завантажити фото</button>
+    <button id="pdf" hidden title="Обраний місяць">Завантажити PDF</button>
+    <button id="png" hidden title="Обраний місяць">Завантажити фото</button>
     <button id="ics" hidden>Експорт у календар (.ics)</button>
     <button id="cloud" hidden>Увійти</button>
     <button class="pri" id="add" disabled>+ Додати</button>
@@ -87,7 +93,7 @@ dialog input,dialog select,dialog textarea{width:100%;min-width:0;display:block;
   </div>
   <label>Нотатки<textarea name="note" rows="3" maxlength="2000"></textarea></label>
   <label id="repWrap">Повторювати
-    <select name="rep"><option value="0">Не повторювати</option><option value="1">Щодня до кінця 30 днів</option><option value="7">Щотижня до кінця 30 днів</option></select></label>
+    <select name="rep"><option value="0">Не повторювати</option><option value="d">Щодня до кінця місяця</option><option value="w">Щотижня до кінця місяця</option><option value="W">Щотижня до кінця планера (12 місяців)</option><option value="m">Щомісяця до кінця планера</option></select></label>
   <div class="warn" id="ferr" role="alert"></div>
   <div class="actions">
     <button type="button" class="del" id="del">Видалити</button>
@@ -130,8 +136,29 @@ const plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const fmt=(k,o)=>parse(k).toLocaleDateString("uk-UA",o||{weekday:"long",day:"numeric",month:"long"});
 function h(tag,props,...kids){const e=document.createElement(tag);Object.assign(e,props||{});e.append(...kids.filter(k=>k!=null&&k!==false));return e}
 
-let items=new Map(), view="grid", today=key(new Date()), selected=today, editing=null, store=null;
-const days=()=>Array.from({length:30},(_,i)=>key(plus(parse(today),i)));
+let items=new Map(), view="grid", today=key(new Date()), selected=today, month=today.slice(0,7), editing=null, store=null;
+// 12 місяців: поточний місяць (з усіма його днями, зокрема минулими) і 11 наступних
+const months=()=>{const t=parse(today);return Array.from({length:12},(_,i)=>{const d=new Date(t.getFullYear(),t.getMonth()+i,1);return d.getFullYear()+"-"+pad(d.getMonth()+1)})};
+const first=()=>today.slice(0,7)+"-01";
+const last=()=>{const t=parse(today);return key(new Date(t.getFullYear(),t.getMonth()+12,0))};
+const endOfMonth=k=>{const d=parse(k);return key(new Date(d.getFullYear(),d.getMonth()+1,0))};
+const days=m=>{const n=parse(endOfMonth(m+"-01")).getDate();return Array.from({length:n},(_,i)=>m+"-"+pad(i+1))};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const mname=(m,o)=>cap(parse(m+"-01").toLocaleDateString("uk-UA",o||{month:"long",year:"numeric"}).replace(/ р\.$/,""));
+function showMonth(m){const ms=months();if(!ms.includes(m))return;month=m;if(selected.slice(0,7)!==m)selected=m===ms[0]?today:m+"-01";render()}
+function monthNav(){
+  const ms=months(),i=ms.indexOf(month);
+  const prev=h("button",{textContent:"‹",ariaLabel:"Попередній місяць",disabled:i<=0});prev.onclick=()=>showMonth(ms[i-1]);
+  const next=h("button",{textContent:"›",ariaLabel:"Наступний місяць",disabled:i>=11});next.onclick=()=>showMonth(ms[i+1]);
+  const now=h("button",{textContent:"Сьогодні",disabled:month===ms[0]&&selected===today});now.onclick=()=>{selected=today;showMonth(ms[0])};
+  const strip=h("div",{className:"months",role:"group",ariaLabel:"Місяці"});
+  ms.forEach((m,j)=>{const n=sorted().filter(x=>x.date.slice(0,7)===m).length;
+    const b=h("button",{className:j===0?"cur":"",ariaPressed:m===month,
+      textContent:mname(m,{month:"short"}).replace(".","")+(j===0||m.endsWith("-01")?" "+m.slice(0,4):"")+(n?" · "+n:""),
+      ariaLabel:mname(m)+(n?", записів: "+n:"")});
+    b.onclick=()=>showMonth(m);strip.append(b)});
+  return[h("div",{className:"mnav"},prev,h("h2",{textContent:mname(month)}),next,now),strip];
+}
 const sorted=()=>[...items.values()].sort((a,b)=>(a.date+(a.start||"")).localeCompare(b.date+(b.start||""))||a.title.localeCompare(b.title));
 const on=k=>sorted().filter(x=>x.date===k);
 const time=x=>x.start?x.start+(x.end?"–"+x.end:""):"Без часу";
@@ -154,26 +181,26 @@ function itemEl(x,list){
 function renderGrid(){
   const g=h("div",{className:"grid"});
   ["Пн","Вт","Ср","Чт","Пт","Сб","Нд"].forEach(d=>g.append(h("div",{className:"dow",textContent:d})));
-  for(let i=(parse(today).getDay()+6)%7;i>0;i--)g.append(h("div"));
-  days().forEach((k,i)=>{
+  for(let i=(parse(month+"-01").getDay()+6)%7;i>0;i--)g.append(h("div"));
+  days(month).forEach(k=>{
     const d=parse(k),list=on(k);
-    const b=h("button",{className:"day"+(k===today?" today":"")+(k===selected?" sel":"")+(d.getDay()%6===0?" we":""),
-      ariaLabel:fmt(k)+", записів: "+list.length});
-    b.append(h("span",{className:"num",textContent:d.getDate()+(i===0||d.getDate()===1?" "+fmt(k,{month:"short"}):"")}));
+    const b=h("button",{className:"day"+(k===today?" today":"")+(k<today?" past":"")+(k===selected?" sel":"")+(d.getDay()%6===0?" we":""),
+      ariaLabel:fmt(k)+(k<today?" (минув)":"")+", записів: "+list.length});
+    b.append(h("span",{className:"num",textContent:d.getDate()}));
     list.slice(0,3).forEach(x=>b.append(h("span",{className:"chip "+x.type+(x.done?" done":""),textContent:(x.start?x.start+" ":"")+x.title})));
     if(list.length>3)b.append(h("span",{className:"mut",textContent:"ще "+(list.length-3)}));
     const dots=h("span",{className:"dots"});list.slice(0,4).forEach(x=>dots.append(h("i",{className:x.type})));b.append(dots);
     b.onclick=()=>{selected=k;render();if(innerWidth<=860)$("side").scrollIntoView({behavior:"smooth"})};
     g.append(b);
   });
-  $("main").replaceChildren(g);
+  $("main").replaceChildren(...monthNav(),g);
 }
 
 function renderList(){
   const out=[];
-  days().forEach(k=>{const list=on(k);if(!list.length)return;
-    out.push(h("div",{className:"group"},h("h2",{textContent:fmt(k)}),...list.map(x=>itemEl(x,list))))});
-  $("main").replaceChildren(...(out.length?out:[h("div",{className:"mut",textContent:"На наступні 30 днів поки нічого не заплановано. Натисніть «+ Додати»."})]));
+  days(month).forEach(k=>{const list=on(k);if(!list.length)return;
+    out.push(h("div",{className:"group"+(k<today?" past":"")},h("h2",{textContent:fmt(k)+(k===today?" · сьогодні":"")}),...list.map(x=>itemEl(x,list))))});
+  $("main").replaceChildren(...monthNav(),...(out.length?out:[h("div",{className:"mut",textContent:"У цьому місяці поки нічого не заплановано. Натисніть «+ Додати»."})]));
 }
 
 function renderSide(){
@@ -188,13 +215,14 @@ function renderSide(){
 }
 
 function render(){
-  const ds=days();
-  if(selected<today||selected>ds[29])selected=today;
-  $("range").textContent="30 днів: "+fmt(today,{day:"numeric",month:"long"})+" — "+fmt(ds[29],{day:"numeric",month:"long",year:"numeric"});
-  const inRange=sorted().filter(x=>x.date>=today&&x.date<=ds[29]);
+  const ms=months();
+  if(!ms.includes(month))month=ms[0];
+  if(selected<first()||selected>last())selected=today;
+  $("range").textContent="12 місяців: "+mname(ms[0])+" — "+mname(ms[11]);
+  const inRange=sorted().filter(x=>x.date.slice(0,7)===month);
   const tasks=inRange.filter(x=>x.type==="task");
   $("stats").replaceChildren(...[
-    "Усього записів: "+inRange.length,
+    mname(month)+": записів "+inRange.length,
     "Завдань виконано: "+tasks.filter(x=>x.done).length+" з "+tasks.length,
     "Сьогодні залишилось: "+on(today).filter(x=>!x.done).length
   ].map(t=>h("span",{className:"mut",textContent:t})));
@@ -209,6 +237,7 @@ function openForm(x){
   $("ftitle").textContent=x?"Змінити запис":"Новий запис";
   const v=x||{title:"",type:"task",date:selected,start:"",end:"",note:""};
   ["title","type","date","start","end","note"].forEach(n=>f[n].value=v[n]||"");
+  f.date.max=last();
   $("del").hidden=!x;$("del").textContent="Видалити";delete $("del").dataset.sure;
   $("repWrap").hidden=!!x;
   $("dlg").showModal();
@@ -222,10 +251,14 @@ form.onsubmit=e=>{
   if(end&&!start)return $("ferr").textContent="Вкажіть час початку.";
   if(end&&end<=start)return $("ferr").textContent="Кінець має бути пізніше за початок.";
   const base={title,type:f.type.value,date:f.date.value,start,end,note:f.note.value.trim(),done:editing?!!editing.done:false};
-  const step=editing?0:+f.rep.value,last=days()[29];
+  const rep=editing?"0":f.rep.value,until=rep==="d"||rep==="w"?endOfMonth(base.date):last();
   const dates=[base.date];
-  if(step)for(let d=plus(parse(base.date),step);key(d)<=last;d=plus(d,step))dates.push(key(d));
-  if(base.date>=today&&base.date<=last)selected=base.date;
+  if(rep==="d"||rep==="w"||rep==="W"){const step=rep==="d"?1:7;for(let d=plus(parse(base.date),step);key(d)<=until;d=plus(d,step))dates.push(key(d))}
+  if(rep==="m"){const b=parse(base.date);
+    for(let i=1;;i++){const d=new Date(b.getFullYear(),b.getMonth()+i,b.getDate());
+      if(key(new Date(b.getFullYear(),b.getMonth()+i,1))>until)break;
+      if(d.getDate()===b.getDate()&&key(d)<=until)dates.push(key(d))}}  // 31-го — лише в місяцях, де є 31 число
+  if(base.date>=first()&&base.date<=last()){selected=base.date;month=base.date.slice(0,7)}
   $("dlg").close();
   (async()=>{for(const date of dates)await save({...base,date,id:editing?editing.id:Date.now().toString(36)+Math.random().toString(36).slice(2,8)})})();
 };
@@ -244,8 +277,8 @@ function toICS(){
   const d=k=>k.replace(/-/g,"");
   const stamp=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
   const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//planner30//UK"];
-  const last=days()[29];
-  sorted().filter(x=>x.date>=today&&x.date<=last).forEach(x=>{
+  const from=first(),to=last();
+  sorted().filter(x=>x.date>=from&&x.date<=to).forEach(x=>{
     L.push("BEGIN:VEVENT","UID:"+x.id+"@planner30","DTSTAMP:"+stamp,"SUMMARY:"+esc(x.title));
     if(x.start){L.push("DTSTART:"+d(x.date)+"T"+x.start.replace(":","")+"00");if(x.end)L.push("DTEND:"+d(x.date)+"T"+x.end.replace(":","")+"00")}
     else L.push("DTSTART;VALUE=DATE:"+d(x.date));
@@ -273,23 +306,23 @@ function wrap(c,text,w){
   }
   return out;
 }
-// Сторінка 1: сітка календаря; далі: усі записи повністю
+// Сторінка 1: сітка обраного місяця; далі: усі записи цього місяця повністю
 function drawPages(){
   const pages=[];let c,y;
   const page=()=>{const cv=h("canvas",{width:PW,height:PH});c=cv.getContext("2d");c.fillStyle="#fff";c.fillRect(0,0,PW,PH);c.textBaseline="top";pages.push(cv);y=M};
   const text=(s,x,ty,size,bold,color)=>{font(c,size,bold);c.fillStyle=color||"#1d2321";c.fillText(s,x,ty)};
-  const ds=days();
+  const ds=days(month);
   page();
   text("Мій планер",M,y,44,true);
-  text($("range").textContent,M,y+58,24,false,"#66706c");
+  text(mname(month),M,y+58,28,true,"#66706c");
   y+=120;
-  const cw=(PW-2*M)/7,offset=(parse(today).getDay()+6)%7,rows=Math.ceil((offset+30)/7),ch=(PH-M-y-36)/rows;
+  const cw=(PW-2*M)/7,offset=(parse(month+"-01").getDay()+6)%7,rows=Math.ceil((offset+ds.length)/7),ch=(PH-M-y-36)/rows;
   ["Пн","Вт","Ср","Чт","Пт","Сб","Нд"].forEach((d,i)=>text(d,M+i*cw+8,y,22,true,"#66706c"));
   y+=36;
   ds.forEach((k,i)=>{
     const n=offset+i,x=M+(n%7)*cw,top=y+Math.floor(n/7)*ch,d=parse(k),list=on(k);
     c.strokeStyle="#c9cfc8";c.lineWidth=1.5;c.strokeRect(x,top,cw,ch);
-    text(d.getDate()+(i===0||d.getDate()===1?" "+fmt(k,{month:"short"}):""),x+8,top+8,22,true);
+    text(String(d.getDate()),x+8,top+8,22,true,k<today?"#9aa29e":k===today?"#1f6f5c":"#1d2321");
     const max=Math.floor((ch-70)/24);
     list.slice(0,max).forEach((e,j)=>{const ey=top+42+j*24;c.fillStyle=COL[e.type];c.fillRect(x+6,ey,4,18);
       font(c,16);c.fillStyle=e.done?"#8a928e":"#1d2321";c.fillText(fit(c,(e.done?"✓ ":"")+(e.start?e.start+" ":"")+e.title,cw-22),x+15,ey)});
@@ -474,12 +507,12 @@ async function init(){
   const claude=window.claude;
   if(claude){
     claude.use("downloads").then(dl=>{if(!dl)return;
-      for(const[id,filename,make]of[["pdf","planner.pdf",toPDF],["png","planner.png",toPNG],["ics","planner.ics",toICS]]){
+      for(const[id,ext,make,per]of[["pdf","pdf",toPDF,1],["png","png",toPNG,1],["ics","ics",toICS,0]]){
         const btn=$(id);btn.hidden=false;
         btn.onclick=async()=>{
           if(!store)return $("status").textContent="Зачекайте, записи ще завантажуються.";
           btn.disabled=true;
-          try{await dl.save({filename,data:await make()});$("status").textContent=""}
+          try{await dl.save({filename:"planner"+(per?"-"+month:"")+"."+ext,data:await make()});$("status").textContent=""}
           catch(e){$("status").textContent=e&&e.code==="declined"?"Завантаження скасовано.":"Не вдалося завантажити файл. Спробуйте ще раз."}
           btn.disabled=false;
         };
@@ -497,7 +530,7 @@ async function init(){
     }
   });
 }
-setInterval(()=>{const now=key(new Date());if(now!==today){if(selected===today)selected=now;today=now;render()}},60000);
+setInterval(()=>{const now=key(new Date());if(now!==today){if(selected===today){selected=now;if(month===today.slice(0,7))month=now.slice(0,7)}today=now;render()}},60000);
 init();
 </script>
 </body>
