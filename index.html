@@ -48,7 +48,6 @@ button:disabled{opacity:.5;cursor:default}
 .done .t,.chip.done{text-decoration:line-through;opacity:.55}
 .dots{display:none;gap:3px;flex-wrap:wrap}.dots i{width:7px;height:7px;border-radius:50%;background:var(--c)}
 @media(max-width:600px){.day{min-height:52px;padding:3px;align-items:center}.num{align-self:center;font-size:13px}.chip,.day .mut{display:none}.dots{display:flex;justify-content:center}.card{padding:8px}.grid{gap:3px}}
-.ev{--c:var(--ev)}.task{--c:var(--task)}.plan{--c:var(--plan)}
 .item{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;padding:8px;margin-top:8px}
 .item input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--acc);flex:none}
 .item .body{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -62,6 +61,14 @@ dialog input,dialog select,dialog textarea{width:100%;min-width:0;display:block;
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 .actions .del{margin-right:auto;color:var(--bad)}
+.cpick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.cpick .sw{width:26px;height:26px;border-radius:50%;padding:0;border:2px solid var(--card);background:var(--c);box-shadow:0 0 0 1px var(--line)}
+.cpick .sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
+dialog .cpick input{width:40px;height:30px;padding:2px;margin:0;flex:none}
+.trow{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:8px;padding:8px;margin-top:8px}
+.trow .grow{flex:1;min-width:0}.trow input[type=text]{margin-top:0}
+.trow button.x{color:var(--bad);padding:5px 9px}
+.legend{display:inline-flex;align-items:center;gap:5px}.legend i{width:9px;height:9px;border-radius:50%;background:var(--c)}
 </style>
 </head>
 <body>
@@ -74,6 +81,7 @@ dialog input,dialog select,dialog textarea{width:100%;min-width:0;display:block;
     <button id="pdf" hidden title="Обраний місяць">Завантажити PDF</button>
     <button id="png" hidden title="Обраний місяць">Завантажити фото</button>
     <button id="ics" hidden>Експорт у календар (.ics)</button>
+    <button id="types" disabled>Типи</button>
     <button id="cloud" hidden>Увійти</button>
     <button class="pri" id="add" disabled>+ Додати</button>
   </div>
@@ -91,10 +99,14 @@ dialog input,dialog select,dialog textarea{width:100%;min-width:0;display:block;
   <h2 id="ftitle"></h2>
   <label>Назва<input name="title" required maxlength="140"></label>
   <div class="two">
-    <label>Тип<select name="type"><option value="task">Завдання</option><option value="ev">Подія</option><option value="plan">План</option></select></label>
+    <label>Тип<select name="type"></select></label>
     <label>Дата<input name="date" type="date" required></label>
     <label>Початок<input name="start" type="time"></label>
     <label>Кінець<input name="end" type="time"></label>
+  </div>
+  <div id="newType" hidden>
+    <label>Назва нового типу<input name="tname" maxlength="40" placeholder="Наприклад: Спорт"></label>
+    <label>Колір</label><div id="newColor"></div>
   </div>
   <label>Нотатки<textarea name="note" rows="3" maxlength="2000"></textarea></label>
   <label id="repWrap">Повторювати
@@ -103,6 +115,20 @@ dialog input,dialog select,dialog textarea{width:100%;min-width:0;display:block;
   <div class="actions">
     <button type="button" class="del" id="del">Видалити</button>
     <button type="button" id="cancel">Скасувати</button>
+    <button class="pri">Зберегти</button>
+  </div>
+</form>
+</dialog>
+
+<dialog id="tdlg">
+<form id="tform">
+  <h2>Типи записів</h2>
+  <p class="mut">Створюйте власні типи й обирайте для них кольори. Записи видаленого типу позначаться як «Інше».</p>
+  <div id="tlist"></div>
+  <button type="button" id="tadd" style="margin-top:10px">+ Новий тип</button>
+  <div class="warn" id="terr" role="alert"></div>
+  <div class="actions">
+    <button type="button" id="tcancel">Скасувати</button>
     <button class="pri">Зберегти</button>
   </div>
 </form>
@@ -133,7 +159,27 @@ dialog input,dialog select,dialog textarea{width:100%;min-width:0;display:block;
 
 <script>
 const $=id=>document.getElementById(id);
-const TYPES={task:"Завдання",ev:"Подія",plan:"План"};
+// Вбудовані типи (кольори з теми) + власні типи користувача {id,name,color}
+const BUILTIN=[{id:"task",name:"Завдання",color:"var(--task)",pdf:"#c2681c"},{id:"ev",name:"Подія",color:"var(--ev)",pdf:"#0e8585"},{id:"plan",name:"План",color:"var(--plan)",pdf:"#7b52ab"}];
+const PALETTE=["#e0457b","#d9483b","#e8892b","#c9a227","#4f9a3a","#1f9e8f","#2f7fd6","#5b5bd6","#9b51c9","#8a6d55"];
+let custom=[];
+const allTypes=()=>[...BUILTIN,...custom];
+const typeOf=id=>allTypes().find(t=>t.id===id)||{id,name:"Інше",color:"var(--mut)",pdf:"#8797a8"};
+const paint=(el,type)=>{el.style.setProperty("--c",typeOf(type).color);return el};
+const isColor=c=>typeof c==="string"&&/^#[0-9a-f]{6}$/i.test(c);
+const cleanTypes=list=>Array.isArray(list)?list.filter(t=>t&&typeof t.id==="string"&&/^[\w-]{1,40}$/.test(t.id)&&!BUILTIN.some(b=>b.id===t.id)&&typeof t.name==="string"&&t.name.trim()&&isColor(t.color))
+  .map(t=>({id:t.id,name:t.name.trim().slice(0,40),color:t.color.toLowerCase()})):[];
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+// Вибір кольору: готова палітра + довільний колір
+function colorPicker(value,onpick){
+  const wrap=h("div",{className:"cpick"}),inp=h("input",{type:"color",value,ariaLabel:"Свій колір"});
+  const sync=v=>{wrap.querySelectorAll(".sw").forEach(b=>b.ariaPressed=b.dataset.c===v);inp.value=v};
+  PALETTE.forEach(c=>{const b=h("button",{type:"button",className:"sw",ariaLabel:"Колір "+c,title:c});b.dataset.c=c;b.style.setProperty("--c",c);
+    b.onclick=()=>{sync(c);onpick(c)};wrap.append(b)});
+  inp.oninput=()=>{sync(inp.value);onpick(inp.value)};
+  wrap.append(inp);sync(value);return wrap;
+}
+const freeColor=()=>PALETTE.find(c=>!custom.some(t=>t.color===c))||PALETTE[custom.length%PALETTE.length];
 const pad=n=>String(n).padStart(2,"0");
 const key=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const parse=k=>{const[y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};
@@ -175,12 +221,12 @@ function itemEl(x,list){
   cb.onchange=()=>save({...x,done:cb.checked});
   const edit=h("button",{textContent:"Змінити"});edit.onclick=()=>openForm(x);
   const dur=duration(x);
-  return h("div",{className:"item "+x.type+(x.done?" done":"")},cb,
+  return paint(h("div",{className:"item"+(x.done?" done":"")},cb,
     h("div",{className:"body"},h("div",{className:"t",textContent:x.title}),
-      h("div",{className:"mut",textContent:[time(x),dur,TYPES[x.type]].filter(Boolean).join(" · ")}),
+      h("div",{className:"mut",textContent:[time(x),dur,typeOf(x.type).name].filter(Boolean).join(" · ")}),
       x.note&&h("div",{className:"mut",textContent:x.note}),
       !x.done&&overlaps(x,list.filter(y=>!y.done))&&h("div",{className:"warn",textContent:"Перетинається за часом з іншим записом"})),
-    edit);
+    edit),x.type);
 }
 
 function renderGrid(){
@@ -192,9 +238,9 @@ function renderGrid(){
     const b=h("button",{className:"day"+(k===today?" today":"")+(k<today?" past":"")+(k===selected?" sel":"")+(d.getDay()%6===0?" we":""),
       ariaLabel:fmt(k)+(k<today?" (минув)":"")+", записів: "+list.length});
     b.append(h("span",{className:"num",textContent:d.getDate()}));
-    list.slice(0,3).forEach(x=>b.append(h("span",{className:"chip "+x.type+(x.done?" done":""),textContent:(x.start?x.start+" ":"")+x.title})));
+    list.slice(0,3).forEach(x=>b.append(paint(h("span",{className:"chip"+(x.done?" done":""),textContent:(x.start?x.start+" ":"")+x.title}),x.type)));
     if(list.length>3)b.append(h("span",{className:"mut",textContent:"ще "+(list.length-3)}));
-    const dots=h("span",{className:"dots"});list.slice(0,4).forEach(x=>dots.append(h("i",{className:x.type})));b.append(dots);
+    const dots=h("span",{className:"dots"});list.slice(0,4).forEach(x=>dots.append(paint(h("i"),x.type)));b.append(dots);
     b.onclick=()=>{selected=k;render();if(innerWidth<=860)$("side").scrollIntoView({behavior:"smooth"})};
     g.append(b);
   });
@@ -230,18 +276,25 @@ function render(){
     mname(month)+": записів "+inRange.length,
     "Завдань виконано: "+tasks.filter(x=>x.done).length+" з "+tasks.length,
     "Сьогодні залишилось: "+on(today).filter(x=>!x.done).length
-  ].map(t=>h("span",{className:"mut",textContent:t})));
+  ].map(t=>h("span",{className:"mut",textContent:t})),
+    ...allTypes().map(t=>[t,inRange.filter(x=>x.type===t.id).length]).filter(([,n])=>n)
+      .map(([t,n])=>paint(h("span",{className:"mut legend"},h("i"),t.name+": "+n),t.id)));
   view==="grid"?renderGrid():renderList();
   renderSide();
 }
 
-const form=$("form"),f=form.elements;
+const form=$("form"),f=form.elements;let newColor="";
+f.type.onchange=()=>{const n=f.type.value==="__new";$("newType").hidden=!n;if(n)f.tname.focus()};
 function openForm(x){
   if(!store)return;
   editing=x||null;form.reset();$("ferr").textContent="";
   $("ftitle").textContent=x?"Змінити запис":"Новий запис";
   const v=x||{title:"",type:"task",date:selected,start:"",end:"",note:""};
+  const opts=allTypes().map(t=>h("option",{value:t.id,textContent:t.name}));
+  if(!allTypes().some(t=>t.id===v.type))opts.push(h("option",{value:v.type,textContent:"Інше"}));
+  f.type.replaceChildren(...opts,h("option",{value:"__new",textContent:"＋ Новий тип…"}));
   ["title","type","date","start","end","note"].forEach(n=>f[n].value=v[n]||"");
+  newColor=freeColor();$("newColor").replaceChildren(colorPicker(newColor,c=>newColor=c));$("newType").hidden=true;
   f.date.max=last();
   $("del").hidden=!x;$("del").textContent="Видалити";delete $("del").dataset.sure;
   $("repWrap").hidden=!!x;
@@ -255,7 +308,15 @@ form.onsubmit=e=>{
   if(!title)return $("ferr").textContent="Введіть назву.";
   if(end&&!start)return $("ferr").textContent="Вкажіть час початку.";
   if(end&&end<=start)return $("ferr").textContent="Кінець має бути пізніше за початок.";
-  const base={title,type:f.type.value,date:f.date.value,start,end,note:f.note.value.trim(),done:editing?!!editing.done:false};
+  let type=f.type.value;
+  if(type==="__new"){
+    const name=f.tname.value.trim();
+    if(!name)return $("ferr").textContent="Введіть назву нового типу.";
+    const same=allTypes().find(t=>t.name.toLowerCase()===name.toLowerCase());
+    if(same)type=same.id;
+    else{const t={id:"t"+newId(),name,color:newColor};custom=[...custom,t];type=t.id;saveTypes(custom)}
+  }
+  const base={title,type,date:f.date.value,start,end,note:f.note.value.trim(),done:editing?!!editing.done:false};
   const rep=editing?"0":f.rep.value,until=rep==="d"||rep==="w"?endOfMonth(base.date):last();
   const dates=[base.date];
   if(rep==="d"||rep==="w"||rep==="W"){const step=rep==="d"?1:7;for(let d=plus(parse(base.date),step);key(d)<=until;d=plus(d,step))dates.push(key(d))}
@@ -265,7 +326,7 @@ form.onsubmit=e=>{
       if(d.getDate()===b.getDate()&&key(d)<=until)dates.push(key(d))}}  // 31-го — лише в місяцях, де є 31 число
   if(base.date>=first()&&base.date<=last()){selected=base.date;month=base.date.slice(0,7)}
   $("dlg").close();
-  (async()=>{for(const date of dates)await save({...base,date,id:editing?editing.id:Date.now().toString(36)+Math.random().toString(36).slice(2,8)})})();
+  (async()=>{for(const date of dates)await save({...base,date,id:editing?editing.id:newId()})})();
 };
 $("del").onclick=async()=>{
   const b=$("del");
@@ -274,6 +335,32 @@ $("del").onclick=async()=>{
   try{await store.remove(editing.id)}catch(e){fail()}
 };
 $("cancel").onclick=()=>$("dlg").close();
+async function saveTypes(list){try{await store.putTypes(list)}catch(e){fail()}render()}
+// ---- Керування типами ----
+let draft=[];
+function renderTypes(){
+  const rows=BUILTIN.map(t=>paint(h("div",{className:"trow"},h("div",{className:"grow"},h("b",{textContent:t.name}),h("div",{className:"mut",textContent:"Вбудований тип"}))),t.id));
+  draft.forEach((t,i)=>{
+    const name=h("input",{type:"text",value:t.name,maxLength:40,ariaLabel:"Назва типу"});name.oninput=()=>t.name=name.value;
+    const row=h("div",{className:"trow"});row.style.setProperty("--c",t.color);
+    const del=h("button",{type:"button",className:"x",textContent:"✕",ariaLabel:"Видалити тип "+t.name});
+    del.onclick=()=>{draft.splice(i,1);renderTypes()};
+    row.append(h("div",{className:"grow"},name,colorPicker(t.color,c=>{t.color=c;row.style.setProperty("--c",c)})),del);
+    rows.push(row);
+  });
+  $("tlist").replaceChildren(...rows);
+}
+$("types").onclick=()=>{if(!store)return;draft=custom.map(t=>({...t}));$("terr").textContent="";renderTypes();$("tdlg").showModal()};
+$("tadd").onclick=()=>{const used=draft.map(t=>t.color);draft.push({id:"t"+newId(),name:"",color:PALETTE.find(c=>!used.includes(c))||PALETTE[0]});renderTypes();
+  const ins=$("tlist").querySelectorAll("input[type=text]");ins[ins.length-1].focus()};
+$("tcancel").onclick=()=>$("tdlg").close();
+$("tform").onsubmit=e=>{
+  e.preventDefault();
+  const names=[...BUILTIN,...draft].map(t=>t.name.trim().toLowerCase());
+  if(names.some(n=>!n))return $("terr").textContent="Введіть назву для кожного типу.";
+  if(new Set(names).size!==names.length)return $("terr").textContent="Назви типів не мають повторюватися.";
+  custom=cleanTypes(draft);$("tdlg").close();saveTypes(custom);
+};
 $("add").onclick=()=>openForm();
 for(const[id,v]of[["vGrid","grid"],["vList","list"]])$(id).onclick=()=>{view=v;$("vGrid").ariaPressed=v==="grid";$("vList").ariaPressed=v==="list";render()};
 
@@ -294,7 +381,7 @@ function toICS(){
   return L.join("\r\n")+"\r\n";
 }
 
-const PW=1240,PH=1754,M=60,COL={task:"#c2681c",ev:"#0e8585",plan:"#7b52ab"};
+const PW=1240,PH=1754,M=60,pdfColor=id=>{const t=typeOf(id);return t.pdf||t.color};
 const font=(c,s,b)=>c.font=(b?"600 ":"")+s+"px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
 function fit(c,s,w){if(c.measureText(s).width<=w)return s;while(s&&c.measureText(s+"…").width>w)s=s.slice(0,-1);return s+"…"}
 function wrap(c,text,w){
@@ -329,7 +416,7 @@ function drawPages(){
     c.strokeStyle="#c3d3e3";c.lineWidth=1.5;c.strokeRect(x,top,cw,ch);
     text(String(d.getDate()),x+8,top+8,22,true,k<today?"#9aabbc":k===today?"#1f6fc0":"#14212e");
     const max=Math.floor((ch-70)/24);
-    list.slice(0,max).forEach((e,j)=>{const ey=top+42+j*24;c.fillStyle=COL[e.type];c.fillRect(x+6,ey,4,18);
+    list.slice(0,max).forEach((e,j)=>{const ey=top+42+j*24;c.fillStyle=pdfColor(e.type);c.fillRect(x+6,ey,4,18);
       font(c,16);c.fillStyle=e.done?"#8797a8":"#14212e";c.fillText(fit(c,(e.done?"✓ ":"")+(e.start?e.start+" ":"")+e.title,cw-22),x+15,ey)});
     if(list.length>max)text("ще "+(list.length-max),x+8,top+ch-24,16,false,"#5b6d7e");
   });
@@ -342,13 +429,13 @@ function drawPages(){
       const rows=[];
       const put=(t,size,bold,color)=>{font(c,size,bold);wrap(c,t,PW-2*M-20).forEach(l=>rows.push([l,size,bold,color]))};
       put((e.done?"✓ ":"")+e.title,24,true);
-      put([time(e),duration(e),TYPES[e.type],e.done&&"Виконано"].filter(Boolean).join(" · "),19,false,"#5b6d7e");
+      put([time(e),duration(e),typeOf(e.type).name,e.done&&"Виконано"].filter(Boolean).join(" · "),19,false,"#5b6d7e");
       if(e.note)put(e.note,19);
       // запис не розривається між сторінками, якщо вміщується на одну
       const height=rows.reduce((n,r)=>n+r[1]+10,i?0:48);
       room(Math.min(height,PH-2*M));
       if(!i){text(fmt(k),M,y,30,true);y+=48}
-      rows.forEach(([t,size,bold,color])=>{room(size+10);c.fillStyle=COL[e.type];c.fillRect(M,y,6,size+10);text(t,M+20,y,size,bold,color);y+=size+10});
+      rows.forEach(([t,size,bold,color])=>{room(size+10);c.fillStyle=pdfColor(e.type);c.fillRect(M,y,6,size+10);text(t,M+20,y,size,bold,color);y+=size+10});
       y+=16;
     });
     y+=14;
@@ -387,16 +474,19 @@ async function toPDF(){
 function clean(id,v){
   if(!v||typeof v.title!=="string"||!/^\d{4}-\d\d-\d\d$/.test(v.date))return null;
   const t=s=>typeof s==="string"&&/^\d\d:\d\d$/.test(s)?s:"";
-  return{id,title:v.title,date:v.date,type:TYPES[v.type]?v.type:"task",start:t(v.start),end:t(v.end),note:typeof v.note==="string"?v.note:"",done:v.done===true};
+  return{id,title:v.title,date:v.date,type:typeof v.type==="string"&&/^[\w-]{1,40}$/.test(v.type)?v.type:"task",start:t(v.start),end:t(v.end),note:typeof v.note==="string"?v.note:"",done:v.done===true};
 }
-function ready(s,msg){store=s;$("add").disabled=false;$("status").textContent=msg;render()}
+function ready(s,msg){store=s;$("add").disabled=false;$("types").disabled=false;$("status").textContent=msg;render()}
 const LOCAL_KEY="planner30";
+const TYPES_KEY="planner30types";
+const readLocalTypes=()=>{try{return cleanTypes(JSON.parse(localStorage.getItem(TYPES_KEY)||"[]"))}catch(e){return[]}};
 const readLocal=()=>{const out=[];try{JSON.parse(localStorage.getItem(LOCAL_KEY)||"[]").forEach(v=>{const x=clean(v&&v.id,v);if(x)out.push(x)})}catch(e){}return out};
 function localStore(){
   if(store)return;
-  items=new Map();readLocal().forEach(x=>items.set(x.id,x));
+  items=new Map();readLocal().forEach(x=>items.set(x.id,x));custom=readLocalTypes();
   const flush=()=>{try{localStorage.setItem(LOCAL_KEY,JSON.stringify([...items.values()]))}catch(e){$("status").textContent="Увага: браузер не дозволяє зберігати, записи зникнуть після закриття."}render()};
-  ready({put:async x=>{items.set(x.id,x);flush()},remove:async id=>{items.delete(id);flush()}},"Записи зберігаються лише в цьому браузері.");
+  ready({put:async x=>{items.set(x.id,x);flush()},remove:async id=>{items.delete(id);flush()},
+    putTypes:async list=>{try{localStorage.setItem(TYPES_KEY,JSON.stringify(list))}catch(e){}}},"Записи зберігаються лише в цьому браузері.");
   setCloudBtn("Увійти до хмари");
 }
 
@@ -421,7 +511,7 @@ async function loadFirebase(){
   return{...auth,...fs,auth:auth.getAuth(a),
     db:fs.initializeFirestore(a,{localCache:fs.persistentLocalCache({tabManager:fs.persistentMultipleTabManager()})})};
 }
-function stopCloud(){if(unsub){unsub();unsub=null}store=null;items=new Map();$("add").disabled=true}
+function stopCloud(){if(unsub){unsub();unsub=null}store=null;items=new Map();custom=[];$("add").disabled=true;$("types").disabled=true}
 function startCloud(user){
   stopCloud();
   // спільний акаунт — спільна колекція; особистий профіль — окрема колекція користувача
@@ -431,19 +521,24 @@ function startCloud(user){
   let first=true,migrated=false;
   setCloudBtn("Вийти");$("cloud").title=shared?"Спільний пароль":user.email;
   unsub=fb.onSnapshot(col,{includeMetadataChanges:true},snap=>{
-    items=new Map();snap.docs.forEach(d=>{const x=clean(d.id,d.data());if(x)items.set(d.id,x)});
+    // власні типи зберігаються в цій же колекції, в окремому документі "_types"
+    items=new Map();custom=[];let hasTypes=false;
+    snap.docs.forEach(d=>{if(d.id==="_types"){hasTypes=true;custom=cleanTypes(d.data().list);return}const x=clean(d.id,d.data());if(x)items.set(d.id,x)});
     if(!snap.metadata.fromCache)clearTimeout(timer);
     if(first){
       first=false;
       ready({
         put:({id,...v})=>{fb.setDoc(fb.doc(col,id),v).catch(fail);return Promise.resolve()},
-        remove:id=>{fb.deleteDoc(fb.doc(col,id)).catch(fail);return Promise.resolve()}
+        remove:id=>{fb.deleteDoc(fb.doc(col,id)).catch(fail);return Promise.resolve()},
+        putTypes:list=>{fb.setDoc(fb.doc(col,"_types"),{list}).catch(fail);return Promise.resolve()}
       },"");
     }else render();
     // перше підключення до порожньої хмари: переносимо записи, що були лише в цьому браузері
     if(!migrated&&!snap.metadata.fromCache){
       migrated=true;
       const old=snap.empty?readLocal():[];
+      const oldTypes=!hasTypes&&old.length?readLocalTypes():[];
+      if(oldTypes.length){fb.setDoc(fb.doc(col,"_types"),{list:oldTypes}).catch(fail);try{localStorage.removeItem(TYPES_KEY)}catch(e){}}
       if(old.length){old.forEach(({id,...v})=>fb.setDoc(fb.doc(col,id),v).catch(fail));
         try{localStorage.removeItem(LOCAL_KEY)}catch(e){}
         $("status").textContent="Локальні записи ("+old.length+") перенесено в хмару."}
