@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f6fc0">
 <title>Мій планер — календар</title>
 <style>
-:root{--bg:#f4f5f2;--card:#fff;--ink:#1d2321;--mut:#66706c;--line:#dde1dc;--acc:#1f6f5c;--on:#fff;--ev:#3b66c4;--task:#c2681c;--plan:#7b52ab;--bad:#b3362d}
-@media (prefers-color-scheme:dark){:root{--bg:#131716;--card:#1c2220;--ink:#e8ece9;--mut:#9aa6a1;--line:#303936;--acc:#5cc2a7;--on:#0d1f19;--ev:#86a8f0;--task:#eda15c;--plan:#bd98e8;--bad:#f0867d}}
-:root[data-theme="dark"]{--bg:#131716;--card:#1c2220;--ink:#e8ece9;--mut:#9aa6a1;--line:#303936;--acc:#5cc2a7;--on:#0d1f19;--ev:#86a8f0;--task:#eda15c;--plan:#bd98e8;--bad:#f0867d}
-:root[data-theme="light"]{--bg:#f4f5f2;--card:#fff;--ink:#1d2321;--mut:#66706c;--line:#dde1dc;--acc:#1f6f5c;--on:#fff;--ev:#3b66c4;--task:#c2681c;--plan:#7b52ab;--bad:#b3362d}
+:root{--bg:#eef4fa;--card:#fff;--ink:#14212e;--mut:#5b6d7e;--line:#d3dfeb;--acc:#1f6fc0;--on:#fff;--ev:#0e8585;--task:#c2681c;--plan:#7b52ab;--bad:#b3362d}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1621;--card:#16212f;--ink:#e5edf6;--mut:#93a5b8;--line:#2a3a4d;--acc:#6ab4f2;--on:#08182a;--ev:#5ccaca;--task:#eda15c;--plan:#bd98e8;--bad:#f0867d}}
+:root[data-theme="dark"]{--bg:#0e1621;--card:#16212f;--ink:#e5edf6;--mut:#93a5b8;--line:#2a3a4d;--acc:#6ab4f2;--on:#08182a;--ev:#5ccaca;--task:#eda15c;--plan:#bd98e8;--bad:#f0867d}
+:root[data-theme="light"]{--bg:#eef4fa;--card:#fff;--ink:#14212e;--mut:#5b6d7e;--line:#d3dfeb;--acc:#1f6fc0;--on:#fff;--ev:#0e8585;--task:#c2681c;--plan:#7b52ab;--bad:#b3362d}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:1120px;margin:0 auto;padding:20px 14px 40px}
@@ -289,7 +290,7 @@ function toICS(){
   return L.join("\r\n")+"\r\n";
 }
 
-const PW=1240,PH=1754,M=60,COL={task:"#c2681c",ev:"#3b66c4",plan:"#7b52ab"};
+const PW=1240,PH=1754,M=60,COL={task:"#c2681c",ev:"#0e8585",plan:"#7b52ab"};
 const font=(c,s,b)=>c.font=(b?"600 ":"")+s+"px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
 function fit(c,s,w){if(c.measureText(s).width<=w)return s;while(s&&c.measureText(s+"…").width>w)s=s.slice(0,-1);return s+"…"}
 function wrap(c,text,w){
@@ -310,23 +311,23 @@ function wrap(c,text,w){
 function drawPages(){
   const pages=[];let c,y;
   const page=()=>{const cv=h("canvas",{width:PW,height:PH});c=cv.getContext("2d");c.fillStyle="#fff";c.fillRect(0,0,PW,PH);c.textBaseline="top";pages.push(cv);y=M};
-  const text=(s,x,ty,size,bold,color)=>{font(c,size,bold);c.fillStyle=color||"#1d2321";c.fillText(s,x,ty)};
+  const text=(s,x,ty,size,bold,color)=>{font(c,size,bold);c.fillStyle=color||"#14212e";c.fillText(s,x,ty)};
   const ds=days(month);
   page();
   text("Мій планер",M,y,44,true);
-  text(mname(month),M,y+58,28,true,"#66706c");
+  text(mname(month),M,y+58,28,true,"#5b6d7e");
   y+=120;
   const cw=(PW-2*M)/7,offset=(parse(month+"-01").getDay()+6)%7,rows=Math.ceil((offset+ds.length)/7),ch=(PH-M-y-36)/rows;
-  ["Пн","Вт","Ср","Чт","Пт","Сб","Нд"].forEach((d,i)=>text(d,M+i*cw+8,y,22,true,"#66706c"));
+  ["Пн","Вт","Ср","Чт","Пт","Сб","Нд"].forEach((d,i)=>text(d,M+i*cw+8,y,22,true,"#5b6d7e"));
   y+=36;
   ds.forEach((k,i)=>{
     const n=offset+i,x=M+(n%7)*cw,top=y+Math.floor(n/7)*ch,d=parse(k),list=on(k);
-    c.strokeStyle="#c9cfc8";c.lineWidth=1.5;c.strokeRect(x,top,cw,ch);
-    text(String(d.getDate()),x+8,top+8,22,true,k<today?"#9aa29e":k===today?"#1f6f5c":"#1d2321");
+    c.strokeStyle="#c3d3e3";c.lineWidth=1.5;c.strokeRect(x,top,cw,ch);
+    text(String(d.getDate()),x+8,top+8,22,true,k<today?"#9aabbc":k===today?"#1f6fc0":"#14212e");
     const max=Math.floor((ch-70)/24);
     list.slice(0,max).forEach((e,j)=>{const ey=top+42+j*24;c.fillStyle=COL[e.type];c.fillRect(x+6,ey,4,18);
-      font(c,16);c.fillStyle=e.done?"#8a928e":"#1d2321";c.fillText(fit(c,(e.done?"✓ ":"")+(e.start?e.start+" ":"")+e.title,cw-22),x+15,ey)});
-    if(list.length>max)text("ще "+(list.length-max),x+8,top+ch-24,16,false,"#66706c");
+      font(c,16);c.fillStyle=e.done?"#8797a8":"#14212e";c.fillText(fit(c,(e.done?"✓ ":"")+(e.start?e.start+" ":"")+e.title,cw-22),x+15,ey)});
+    if(list.length>max)text("ще "+(list.length-max),x+8,top+ch-24,16,false,"#5b6d7e");
   });
   const filled=ds.filter(k=>on(k).length);
   if(!filled.length)return pages;
@@ -337,7 +338,7 @@ function drawPages(){
       const rows=[];
       const put=(t,size,bold,color)=>{font(c,size,bold);wrap(c,t,PW-2*M-20).forEach(l=>rows.push([l,size,bold,color]))};
       put((e.done?"✓ ":"")+e.title,24,true);
-      put([time(e),duration(e),TYPES[e.type],e.done&&"Виконано"].filter(Boolean).join(" · "),19,false,"#66706c");
+      put([time(e),duration(e),TYPES[e.type],e.done&&"Виконано"].filter(Boolean).join(" · "),19,false,"#5b6d7e");
       if(e.note)put(e.note,19);
       // запис не розривається між сторінками, якщо вміщується на одну
       const height=rows.reduce((n,r)=>n+r[1]+10,i?0:48);
