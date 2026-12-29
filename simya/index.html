@@ -21,7 +21,8 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:20px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip;padding-bottom:160px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip;padding-bottom:160px;min-height:calc(100vh + 2px)}
+input,textarea,select{touch-action:auto;-webkit-user-select:text;user-select:text}
 h1,h2,h3,p{margin:0}h2{font-size:24px;line-height:1.15;font-weight:700}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
@@ -141,12 +142,11 @@ main{padding-top:26px}
 <style>
 body.out main,body.out nav,body.out #add,body.out .search,body.out #look{display:none}
 #login{display:none;max-width:440px;margin:auto;padding:26px 16px}body.out #login.go{display:block}
-#login .pw{position:relative}#login .pw button{position:absolute;right:6px;bottom:2px;min-height:44px;padding:0 12px;font-weight:500;color:var(--link)}#l-pw{padding-right:110px}
 #l-err,#b-err{color:light-dark(#b3182f,#ff9aa9);font-weight:500}
 </style>
 <section id="login"><h2>Вхід для сім’ї</h2><p class="note" style="margin-top:6px">Пароль потрібен один раз, далі пристрій вас пам’ятає.</p>
-<form id="l-form"><input type="text" name="username" value="simya" autocomplete="username" hidden><label class="pw">Сімейний пароль<input id="l-pw" type="password" autocomplete="current-password" required><button type="button" id="l-see">Показати</button></label><p id="l-err" role="alert" hidden></p><button class="btn go" id="l-go" style="justify-content:center">Увійти</button></form>
-<details class="sec"><summary>Додати іконку на телефон</summary><p>Зробіть це до входу.</p><p style="margin-top:8px"><b>iPhone:</b> кнопка «Поділитися», далі «На початковий екран».</p><p style="margin-top:8px"><b>Android:</b> меню з трьома крапками, далі «Встановити застосунок» або «Додати на головний екран».</p></details></section>
+<form id="l-form"><div><label for="l-pw" style="margin-bottom:5px">Сімейний пароль</label><input id="l-pw" name="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" enterkeyhint="go" required></div><div class="acts" style="margin:0"><button type="button" class="btn" id="l-see">Показати</button><button type="button" class="btn" id="l-paste" hidden>Вставити скопійований</button></div><p id="l-err" role="alert" hidden></p><button class="btn go" id="l-go" style="justify-content:center">Увійти</button></form>
+<details class="sec"><summary>Не відкривається клавіатура?</summary><p>Іноді це збій самого iPhone у застосунках з іконкою. Допомагає одне з двох:</p><p style="margin-top:8px">1. Перезапустіть телефон і відкрийте застосунок знову.</p><p style="margin-top:8px">2. Скопіюйте пароль, наприклад із нотаток, і натисніть тут «Вставити скопійований».</p></details><details><summary>Додати іконку на телефон</summary><p>Зробіть це до входу.</p><p style="margin-top:8px"><b>iPhone:</b> кнопка «Поділитися», далі «На початковий екран».</p><p style="margin-top:8px"><b>Android:</b> меню з трьома крапками, далі «Встановити застосунок» або «Додати на головний екран».</p></details></section>
 <main class="wrap">
 <p id="state" class="note" role="status">Завантажую ваші записи…</p>
 <section id="v-find" hidden><h2>Знайдено</h2><div id="found"></div></section>
@@ -378,6 +378,8 @@ async function open(){
 $('l-form').onsubmit=async ev=>{ev.preventDefault();const b=$('l-go'),er=$('l-err');b.disabled=true;er.hidden=true;
   try{await C.login($('l-pw').value);$('l-pw').value=''}catch(e){er.hidden=false;er.textContent={'auth/too-many-requests':'Забагато спроб. Зачекайте кілька хвилин.','auth/network-request-failed':'Немає інтернету. Перший вхід можливий лише з мережею.','auth/operation-not-allowed':'Вхід за паролем ще не увімкнено у Firebase.'}[e?.code]||'Пароль не підходить. Перевірте мову й великі літери.'}
   b.disabled=false};
+/* запасний шлях, якщо телефон не показує клавіатуру: пароль можна вставити одним дотиком */
+if(navigator.clipboard?.readText){$('l-paste').hidden=false;$('l-paste').onclick=async()=>{const er=$('l-err');er.hidden=true;try{const t=(await navigator.clipboard.readText()).trim();if(!t)throw 0;$('l-pw').value=t}catch(e){er.hidden=false;er.textContent='Не вдалося вставити. Скопіюйте пароль ще раз і дозвольте вставлення.'}}}
 $('l-see').onclick=()=>{const p=$('l-pw'),h=p.type==='password';p.type=h?'text':'password';$('l-see').textContent=h?'Сховати':'Показати'};
 /* мініатюра їде разом із записом, а сам файл відкривається лише за потреби */
 async function thumb(f){if(!/^image\//.test(f.type))return'';try{const b=await createImageBitmap(f),k=Math.min(1,360/Math.min(b.width,b.height)),c=document.createElement('canvas');c.width=Math.max(1,b.width*k);c.height=Math.max(1,b.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',.68);return u.length<9e4?u:''}catch(e){return''}}
