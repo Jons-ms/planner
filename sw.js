@@ -1,6 +1,6 @@
 /* Відкриває планер без інтернету. Після змін у списках файлів збільште номер версії.
    Застосунок simya/ має власний service worker, тому тут його запити не чіпаємо. */
-const V='planner-1',PAGE='index.html',CORE=[PAGE,'manifest.webmanifest','icon-192.png','icon-180.png'];
+const V='planner-2',PAGE='index.html',CORE=[PAGE,'manifest.webmanifest','icon-192.png','icon-180.png'];
 // та сама версія, що й FB_URL в index.html
 const FB='https://www.gstatic.com/firebasejs/11.0.2/',FB_FILES=['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(f=>FB+f);
 const abs=u=>new URL(u,registration.scope).href,OWN=new Set(CORE.map(abs));
