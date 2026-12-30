@@ -230,7 +230,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
 <ellipse cx="106" cy="186" rx="14" ry="9" fill="#ffb9a5"/><ellipse cx="224" cy="186" rx="14" ry="9" fill="#ffb9a5"/>
 <rect x="84" y="236" width="32" height="26" rx="8" fill="#dce8f3"/><rect x="126" y="236" width="32" height="26" rx="8" fill="#ff9a76"/><rect x="168" y="236" width="32" height="26" rx="8" fill="#dce8f3"/><rect x="210" y="236" width="32" height="26" rx="8" fill="#dce8f3"/><rect x="84" y="272" width="32" height="26" rx="8" fill="#ffcf4f"/><rect x="126" y="272" width="32" height="26" rx="8" fill="#dce8f3"/><rect x="168" y="272" width="32" height="26" rx="8" fill="#5fc1a4"/><rect x="210" y="272" width="32" height="26" rx="8" fill="#dce8f3"/><rect x="84" y="308" width="32" height="26" rx="8" fill="#dce8f3"/><rect x="126" y="308" width="32" height="26" rx="8" fill="#a98be0"/><rect x="168" y="308" width="32" height="26" rx="8" fill="#dce8f3"/></svg></div></section>
 </main>
-<footer><div class="wrap"><span>JPlanner. На знімках показано приклади записів.</span><div><a href="#try">Спробувати</a><a href="#install">Встановити</a><a href="https://github.com/Jons-ms/planner">Код на GitHub</a></div></div></footer>
+<footer><div class="wrap"><span>JPlanner. На знімках показано приклади записів.</span><div><a href="#try">Спробувати</a><a href="#install">Встановити</a><a href="/jonslab/" target="_top">Усі проєкти JonsLAB</a><a href="https://github.com/Jons-ms/planner" target="_blank" rel="noopener">Код на GitHub</a></div></div></footer>
 
 <script>
 {
@@ -292,6 +292,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
   const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   show($(ios?"t-ios":/Android/.test(ua)?"t-android":"t-pc"));
   // Якщо браузер дозволяє, встановлюємо прямо звідси; інакше кнопка веде в планер, і він сам показує, що робити
+  // На сторінці JonsLAB цей сайт відкрито у вбудованому вікні, а звідти встановити не можна: відкриваємо планер у новій вкладці
+  if(window.top!==window)document.querySelectorAll("[data-install]").forEach(a=>{a.target="_blank";a.rel="noopener"});
   let ask=null;
   addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e});
   document.querySelectorAll("[data-install]").forEach(a=>a.addEventListener("click",e=>{if(!ask)return;e.preventDefault();const p=ask;ask=null;p.prompt()}));
