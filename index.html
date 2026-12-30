@@ -80,9 +80,9 @@ dialog .cpick input{width:40px;height:30px;padding:2px;margin:0;flex:none}
   <div class="bar">
     <button id="vGrid" aria-pressed="true">Календар</button>
     <button id="vList" aria-pressed="false">Список</button>
-    <button id="pdf" hidden title="Обраний місяць">Завантажити PDF</button>
-    <button id="png" hidden title="Обраний місяць">Завантажити фото</button>
-    <button id="ics" hidden>Експорт у календар (.ics)</button>
+    <button id="pdf" hidden title="Завантажити обраний місяць у PDF">PDF</button>
+    <button id="png" hidden title="Завантажити обраний місяць як фото">Фото</button>
+    <button id="ics" hidden title="Експорт усіх записів для іншого календаря">.ics</button>
     <button id="types" disabled>Типи</button>
     <button id="install" hidden>Встановити</button>
     <button id="cloud" hidden>Увійти</button>
@@ -627,23 +627,37 @@ $("cloud").onclick=async()=>{
   else{if(store){stopCloud();$("add").disabled=true}askLogin()}
 };
 
+// ---- Експорт у файли ----
+// Звичайний браузер: на iPhone та iPad — меню «Поділитися» (у встановленому застосунку завантаження за посиланням ненадійне), деінде — завантаження
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const MIME={pdf:"application/pdf",png:"image/png",ics:"text/calendar"};
+async function saveFile({filename,data}){
+  const file=new File([data],filename,{type:MIME[filename.split(".").pop()]});
+  if(isIOS&&navigator.canShare&&navigator.canShare({files:[file]})){
+    try{return await navigator.share({files:[file]})}
+    catch(e){if(e&&e.name==="AbortError")throw{code:"declined"}}// інша помилка — пробуємо звичайне завантаження
+  }
+  const url=URL.createObjectURL(file),a=h("a",{href:url,download:filename});
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function bindExport(saveAs){
+  for(const[id,ext,make,per]of[["pdf","pdf",toPDF,1],["png","png",toPNG,1],["ics","ics",toICS,0]]){
+    const btn=$(id);btn.hidden=false;
+    btn.onclick=async()=>{
+      if(!store)return $("status").textContent="Зачекайте, записи ще завантажуються.";
+      btn.disabled=true;
+      try{await saveAs({filename:"planner"+(per?"-"+month:"")+"."+ext,data:await make()});$("status").textContent=""}
+      catch(e){$("status").textContent=e&&e.code==="declined"?"Завантаження скасовано.":"Не вдалося завантажити файл. Спробуйте ще раз."}
+      btn.disabled=false;
+    };
+  }
+}
+
 async function init(){
   render();
   const claude=window.claude;
-  if(claude){
-    claude.use("downloads").then(dl=>{if(!dl)return;
-      for(const[id,ext,make,per]of[["pdf","pdf",toPDF,1],["png","png",toPNG,1],["ics","ics",toICS,0]]){
-        const btn=$(id);btn.hidden=false;
-        btn.onclick=async()=>{
-          if(!store)return $("status").textContent="Зачекайте, записи ще завантажуються.";
-          btn.disabled=true;
-          try{await dl.save({filename:"planner"+(per?"-"+month:"")+"."+ext,data:await make()});$("status").textContent=""}
-          catch(e){$("status").textContent=e&&e.code==="declined"?"Завантаження скасовано.":"Не вдалося завантажити файл. Спробуйте ще раз."}
-          btn.disabled=false;
-        };
-      }
-    });
-  }
+  if(claude)claude.use("downloads").then(dl=>{if(dl)bindExport(f=>dl.save(f))});
+  else bindExport(saveFile);
   try{fb=await loadFirebase()}
   catch(e){$("status").textContent="Не вдалося підключити хмару. Записи зберігаються лише в цьому браузері.";return localStore()}
   // Сесія зберігається на пристрої: пароль потрібен лише при першому вході.
@@ -682,8 +696,7 @@ if(!window.claude&&"serviceWorker" in navigator&&window.isSecureContext){
   addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e;btn.hidden=false;if(fromSite&&!$("adlg").open)$("adlg").showModal()});
   addEventListener("appinstalled",()=>{ask=null;btn.hidden=true});
   // iPhone та iPad: встановити можна лише вручну, тому показуємо підказку
-  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-  if(ios&&!navigator.standalone&&!matchMedia("(display-mode:standalone)").matches){btn.hidden=false;if(fromSite)$("idlg").showModal()}
+  if(isIOS&&!navigator.standalone&&!matchMedia("(display-mode:standalone)").matches){btn.hidden=false;if(fromSite)$("idlg").showModal()}
   btn.onclick=()=>{if(!ask)return $("idlg").showModal();const e=ask;ask=null;btn.hidden=true;e.prompt()};
   $("ago").onclick=()=>btn.onclick();
 }
