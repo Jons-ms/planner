@@ -134,6 +134,12 @@ dialog .cpick input{width:40px;height:30px;padding:2px;margin:0;flex:none}
   <form method="dialog" class="actions"><button class="pri">Зрозуміло</button></form>
 </dialog>
 
+<dialog id="adlg">
+  <h2>Встановити JPlanner?</h2>
+  <p class="mut">Планер з'явиться серед ваших застосунків і відкриватиметься в окремому вікні.</p>
+  <form method="dialog" class="actions"><button>Не зараз</button><button class="pri" id="ago">Встановити</button></form>
+</dialog>
+
 <dialog id="tdlg">
 <form id="tform">
   <h2>Типи записів</h2>
@@ -565,6 +571,9 @@ function startCloud(user){
 }
 const lf=$("lform").elements;
 let lmode="shared";
+// Перехід із сайту (about/) за посиланням index.html#install: пропонуємо встановлення, а новій людині — створити профіль
+let fromSite=location.hash==="#install";
+if(fromSite)history.replaceState(null,"",location.pathname+location.search);
 function setMode(m){
   lmode=m;const own=m!=="shared";
   document.querySelectorAll("#lmode [data-m]").forEach(b=>b.ariaPressed=(b.dataset.m==="shared")!==own);
@@ -577,7 +586,9 @@ function setMode(m){
   $("lerr").textContent="";
 }
 function askLogin(){
-  $("lform").reset();lf.username.value=SHARED_EMAIL;setMode("shared");
+  const d=[$("idlg"),$("adlg")].find(d=>d.open);
+  if(d)return d.addEventListener("close",()=>{if(!signedIn&&!store)askLogin()},{once:true});
+  $("lform").reset();lf.username.value=SHARED_EMAIL;setMode(fromSite?"new":"shared");
   if(!$("ldlg").open)$("ldlg").showModal();
 }
 document.querySelectorAll("#lmode [data-m]").forEach(b=>b.onclick=()=>setMode(b.dataset.m==="shared"?"shared":"own"));
@@ -668,12 +679,13 @@ if(!window.claude&&"serviceWorker" in navigator&&window.isSecureContext){
   navigator.serviceWorker.register("sw.js").catch(()=>{});
   const btn=$("install");let ask=null;
   // Android і комп'ютер: браузер сам повідомляє, що застосунок можна встановити
-  addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e;btn.hidden=false});
+  addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e;btn.hidden=false;if(fromSite&&!$("adlg").open)$("adlg").showModal()});
   addEventListener("appinstalled",()=>{ask=null;btn.hidden=true});
   // iPhone та iPad: встановити можна лише вручну, тому показуємо підказку
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-  if(ios&&!navigator.standalone&&!matchMedia("(display-mode:standalone)").matches)btn.hidden=false;
+  if(ios&&!navigator.standalone&&!matchMedia("(display-mode:standalone)").matches){btn.hidden=false;if(fromSite)$("idlg").showModal()}
   btn.onclick=()=>{if(!ask)return $("idlg").showModal();const e=ask;ask=null;btn.hidden=true;e.prompt()};
+  $("ago").onclick=()=>btn.onclick();
 }
 init();
 </script>
