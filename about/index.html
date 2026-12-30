@@ -5,144 +5,219 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>JPlanner — планер на 12 місяців</title>
 <meta name="description" content="Календар завдань, подій і планів на рік уперед. Встановлюється з браузера на телефон і комп'ютер, працює без інтернету.">
-<meta name="theme-color" content="#a9dcfb">
+<meta name="theme-color" content="#08090d">
 <meta property="og:title" content="JPlanner — планер на 12 місяців">
-<meta property="og:description" content="Завдання, події та плани на рік уперед. Для телефона й комп'ютера.">
+<meta property="og:description" content="Завдання, події та плани на рік уперед. Спробувати можна без реєстрації.">
 <meta property="og:type" content="website"><meta property="og:locale" content="uk_UA">
 <meta property="og:url" content="https://jons-ms.github.io/planner/about/">
 <meta property="og:image" content="https://jons-ms.github.io/planner/about/og.jpg">
 <link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-180.png">
 <link rel="manifest" href="../manifest.webmanifest">
 <style>
-@font-face{font-family:Nunito;font-weight:200 1000;font-display:swap;src:url(nunito-latin-wght-normal.woff2)}
-@font-face{font-family:Nunito;font-weight:200 1000;font-display:swap;src:url(nunito-cyrillic-wght-normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-:root{color-scheme:light;--blue:#1f6fc0;--ink:#1d2f4f;--mut:#465672}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:16px}
-body{margin:0;background:#fff;color:var(--ink);font:500 18px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
-img,svg{display:block;max-width:100%}img{height:auto}
-h1,h2,h3,p,ol{margin:0}
-h1,h2,h3{font-weight:850;text-wrap:balance}
-h1,h2{line-height:1.1;letter-spacing:-.015em}
-h1{font-size:clamp(38px,4.8vw,56px)}h2{font-size:clamp(31px,3.7vw,44px)}h3{font-size:23px;line-height:1.25}
-a{color:inherit;text-underline-offset:3px}
-:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:10px}
-.band{padding:clamp(52px,7vw,96px) max(5vw,18px)}
-.in{max-width:1160px;margin:0 auto}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:13px 28px;border-radius:28px;font:800 18px/1.2 Nunito,system-ui,sans-serif;text-decoration:none;cursor:pointer}
-.main{background:var(--blue);color:#fff;box-shadow:0 5px 0 #154f8c}.main:hover{background:#2a7dd1}.main:active{transform:translateY(3px);box-shadow:0 2px 0 #154f8c}
-.ghost{background:#fff;color:var(--ink)}.ghost:hover{background:#fff4dd}
+@font-face{font-family:Onest;font-weight:100 900;font-display:swap;src:url(onest-cyrillic-wght-normal.woff2);unicode-range:U+301,U+401-40C,U+40E-44F,U+451-45C,U+45E-45F,U+490-491,U+2116}
+@font-face{font-family:Onest;font-weight:100 900;font-display:swap;src:url(onest-latin-wght-normal.woff2);unicode-range:U+20-7E,U+A0-FF,U+2013-2014,U+2018-201E,U+2026,U+2212}
+/* Стиль спільний із сайтом гри CRYP (jons-ms.github.io); головний колір тут синій */
+:root{color-scheme:dark;--bg:#08090d;--line:#2a2e3a;--ink:#f3f5f9;--soft:#a9b0c0;--green:#56e6a0;--blue:#7ba0ff;--orange:#ffa24a;--pink:#ff5c93;--dark:#070d1f}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Onest,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+img,svg{max-width:100%;display:block}img{height:auto}
+h1,h2,h3,p,ol,ul{margin:0}
+h1,h2{font-weight:750;letter-spacing:-.03em;line-height:1.06;text-wrap:balance}
+h1{font-size:clamp(36px,4.7vw,58px)}h2{font-size:clamp(30px,4vw,46px)}
+p{text-wrap:pretty}a{color:inherit}button,input{font:inherit;color:inherit}
+.wrap{width:min(1200px,100% - 40px);margin-inline:auto}
+.band{padding-block:clamp(60px,8vw,116px)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:12px 26px;border-radius:12px;border:2px solid transparent;font-weight:700;text-decoration:none;text-align:center;line-height:1.2;cursor:pointer;transition:background-color .15s,border-color .15s}
+.main{background:var(--blue);color:var(--dark)}.main:hover{background:#a3bdff}
+.line{border-color:#4a5061}.line:hover{border-color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+header{position:sticky;top:0;z-index:5;background:#08090df2;border-bottom:1px solid #1d2029}
+header .wrap{display:flex;align-items:center;gap:26px;height:64px}
+header a{text-decoration:none;font-weight:600;font-size:16px;padding-block:10px}
+nav{display:flex;gap:26px;margin-left:auto}nav a{color:var(--soft)}nav a:hover{color:#fff}
+.mark{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px}.mark img{width:32px;border-radius:7px}
+header .btn{min-height:44px;padding:8px 18px;font-weight:700}
 
-/* перший екран */
-.hero{position:relative;padding-top:0;padding-bottom:0;background:linear-gradient(#a9dcfb,#d9effa 48%,#ffe9cc 82%);overflow:hidden}
-.hero .in{position:relative}
-.land{position:absolute;left:0;bottom:0;width:100%;height:300px;max-width:none}
-.sun{position:absolute;right:6%;top:70px;width:150px;height:150px;border-radius:50%;background:#ffd257;box-shadow:0 0 0 26px rgb(255 226 140/.45),0 0 0 58px rgb(255 236 180/.3)}
-.cloud{position:absolute;width:150px;overflow:visible}
-nav{display:flex;align-items:center;gap:8px 26px;padding:18px 0;font-weight:700}
-nav a{text-decoration:none;padding:10px 0}nav a:hover{text-decoration:underline}
-.logo{display:flex;align-items:center;gap:10px;font-weight:850;font-size:22px;margin-right:auto}
-.logo img{width:40px;border-radius:12px}
-.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,48px)}
-.say{padding:clamp(28px,5vw,64px) 0 200px}
-.say p{font-size:20px;margin-top:18px;max-width:28em}
-.go{display:flex;flex-wrap:wrap;gap:14px;margin-top:28px}
-.say .note{font-size:16px;margin-top:20px}
-.scene{position:relative;align-self:end;height:540px}
-.scene .pal{position:absolute;left:0;bottom:22px;width:min(62%,340px)}
-.phone{position:absolute;right:0;bottom:44px;width:min(36%,200px);border-radius:34px;border:8px solid #24344f;background:#24344f;overflow:hidden;transform:rotate(5deg);box-shadow:0 14px 26px rgb(40 70 40/.32)}
-.phone img{border-radius:26px}
+/* Перший екран: місяць зі світних кубів */
+.hero{overflow:hidden;background:radial-gradient(70% 90% at 78% 45%,#141a2e,#08090d 70%)}
+.hero .wrap{display:grid;gap:36px 64px;align-items:center;padding-block:clamp(36px,5vw,72px) clamp(52px,6vw,88px)}
+.hero p{font-size:19px;color:#ccd2de;margin-top:20px;max-width:32em}.hero .row{margin-top:28px}
+.month{perspective:1100px;user-select:none}
+.cubes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(5px,.7vw,9px);transform:rotateX(20deg) rotateZ(-2deg)}
+.cubes i{aspect-ratio:1;border-radius:22%;display:grid;place-items:center;font:750 clamp(15px,1.8vw,24px)/1 Onest,sans-serif;color:#6f7890;background:linear-gradient(#22252f,#15171e);box-shadow:inset 0 2px 1px #3a3f4e,0 7px 0 #0b0c11,0 12px 14px #000;cursor:pointer;transition:transform .15s,box-shadow .3s,background-color .3s}
+.cubes i.void{visibility:hidden}
+.cubes i:hover{transform:translateY(-4px)}
+.cubes i.on{color:#080a12;background:radial-gradient(circle at 50% 38%,var(--h),var(--k) 72%);box-shadow:inset 0 2px 2px #fff9,0 7px 0 var(--d),0 8px 34px var(--g)}
+.k0{--k:#56e6a0;--h:#c4ffe1;--d:#1c8a59;--g:#56e6a088}.k1{--k:#7ba0ff;--h:#d3dfff;--d:#3657b4;--g:#7ba0ff99}.k2{--k:#ffa24a;--h:#ffe0bd;--d:#a85c15;--g:#ffa24a88}.k3{--k:#ff5c93;--h:#ffc6da;--d:#a8285a;--g:#ff5c9388}
+.cubes i.now{outline:3px solid #fff;outline-offset:3px}
+.cubes i.on{animation:lit .45s backwards;animation-delay:var(--t,0s)}
+@keyframes lit{from{background-color:#15171e;color:#6f7890;transform:scale(.9);opacity:.4}}
+.month p{margin:30px auto 0;font-size:16px;color:var(--soft);text-align:center}
+@media(min-width:900px){.hero .wrap{grid-template-columns:1fr 1.06fr}}
+
+/* Спробувати */
+.try{background:var(--blue);color:var(--dark)}
+.top{display:grid;gap:14px 56px;margin-bottom:32px}.top p{font-size:18px;max-width:38em}
+@media(min-width:900px){.top{grid-template-columns:1.1fr 1fr;align-items:end}}
+.demo{background:#0e1118;color:var(--ink);border-radius:22px;padding:clamp(14px,2.4vw,28px);display:grid;gap:clamp(18px,2.4vw,28px)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(4px,.8vw,10px)}
+.week button{display:grid;justify-items:center;gap:2px;padding:10px 2px;min-height:92px;align-content:start;border:2px solid var(--line);border-radius:14px;background:#0a0c12;cursor:pointer}
+.week button:hover{border-color:#6b7387}.week button[aria-pressed=true]{border-color:var(--blue);background:#141d36}
+.week small{font-size:14px;color:var(--soft)}.week b{font-size:22px;line-height:1.2}
+.week span{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding-top:5px}.week span i{width:9px;height:9px;border-radius:50%;background:var(--k)}
+.cols{display:grid;gap:24px 28px}@media(min-width:860px){.cols{grid-template-columns:1fr 1.15fr}}
+.demo h3{font-size:19px;margin-bottom:12px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pick button{display:grid;gap:2px;text-align:left;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:#12151d;cursor:pointer;line-height:1.3;font-weight:650}
+.pick button:hover{border-color:var(--k)}.pick small{color:var(--k);font-weight:500;font-size:14px}
+.demo form{display:flex;gap:8px;margin-top:8px}
+.demo input[type=text]{flex:1;min-height:52px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:#0a0c12;font-size:16px}
+.demo input::placeholder{color:#8a93a6}
+.demo form .btn{min-height:52px;padding:10px 18px}
+.list{list-style:none;padding:0;display:grid;gap:8px}
+.list label{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:#161a24;border-left:5px solid var(--k);cursor:pointer}
+.list input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--k)}
+.list b{display:block;font-weight:650;line-height:1.3;overflow-wrap:anywhere}.list small{color:var(--soft);font-size:14px}.list em{display:block;font-style:normal;font-size:14px;color:#ff9cb0}
+.list .did b{text-decoration:line-through;color:var(--soft)}
+.free{padding:22px;border:2px dashed #363d4e;border-radius:14px;color:var(--soft);text-align:center}
+#say{color:#ccd2de;font-size:16px;margin-top:12px;min-height:1.6em}
+.under{margin-top:18px;font-size:15px}
+
+/* Чотири кольори */
+.lede{margin-top:16px;font-size:19px;max-width:36em;color:var(--soft)}
+.kinds{list-style:none;padding:0;margin-top:40px;display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.kinds li{background:var(--c);color:#08090d;border-radius:18px;padding:16px 16px 22px}
+.art{width:100%;height:150px;background:#08090d;border-radius:12px;padding:14px}
+.kinds h3{font-size:25px;letter-spacing:-.02em;line-height:1.2;margin:16px 4px 6px}.kinds p{padding-inline:4px;font-size:16px;line-height:1.45}
+@media(max-width:1000px){.kinds{grid-template-columns:1fr 1fr}}@media(max-width:420px){.art{height:110px}.kinds h3{font-size:21px}.kinds li{padding:12px 12px 18px}}
+.duo{display:grid;gap:clamp(52px,7vw,96px) clamp(32px,6vw,88px)}
+.duo article{display:grid;gap:30px;align-content:start}
+.duo p{margin-top:14px;color:var(--soft)}
+.phone{display:flex;justify-content:center;align-items:flex-start;height:clamp(420px,46vw,560px);overflow:hidden;border-radius:22px;background:var(--c);padding:44px 24px 0}
+.phone img{width:min(330px,88%);border:8px solid #08090d;border-radius:42px;flex:none}
+@media(min-width:860px){.duo{grid-template-columns:1fr 1fr}}
+
+/* Записи */
+.keep{background:#0b1030;overflow:hidden;padding-block:clamp(56px,7vw,96px) 0}
+.keep ul{list-style:none;padding:0;margin-top:36px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px clamp(28px,5vw,72px)}
+.keep li{border-top:3px solid var(--k);padding-top:16px}.keep h3{font-size:22px;line-height:1.25}.keep li p{margin-top:8px;color:#c3cbed}
+.keep .wide{margin:clamp(40px,5vw,68px) auto 0;width:min(1200px,100% - 40px);border:8px solid #08090d;border-bottom:0;border-radius:24px 24px 0 0;aspect-ratio:1280/560;object-fit:cover;object-position:top}
+@media(max-width:640px){.keep ul{grid-template-columns:minmax(0,1fr)}.keep .wide{width:760px;max-width:none;margin-left:20px}}
+
+/* Встановлення */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:32px 0 16px}
+.tabs button{min-height:52px;padding:8px clamp(14px,2vw,26px);border:2px solid var(--line);border-radius:12px;background:none;font-weight:700;cursor:pointer}
+.tabs button:hover{border-color:#6b7387}.tabs [aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#08090d}
+.pane{background:var(--c);color:#08090d;border-radius:22px;padding:clamp(22px,4vw,52px);display:grid;gap:36px 64px;margin-top:16px}
+@media(min-width:860px){.pane{grid-template-columns:1fr 1.15fr}}
+.pane h3{font-size:clamp(28px,3.4vw,40px);letter-spacing:-.03em;line-height:1.08}.pane>div p{margin:16px 0 24px}
+.pane .btn{background:#08090d;color:#fff}.pane .btn:hover{background:#2a2e3a}.pane :focus-visible,.try .under :focus-visible{outline-color:#08090d}
+.pane ol{padding:0;list-style:none;counter-reset:n;display:grid;gap:18px;align-content:start}
+.pane li{counter-increment:n;display:grid;grid-template-columns:38px 1fr;gap:14px}
+.pane li::before{content:counter(n);width:38px;height:38px;border-radius:9px;background:#08090d;color:var(--c);font-weight:750;display:grid;place-items:center}
+.pane li p{padding-top:5px}
+
+.faq{display:grid;gap:32px 72px}@media(min-width:900px){.faq{grid-template-columns:1fr 1.7fr}}
+details{border-bottom:1px solid var(--line)}
+summary{padding:20px 36px 20px 0;font-weight:700;font-size:19px;line-height:1.3;cursor:pointer;list-style:none;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:4px;top:12px;font-size:28px;font-weight:400;color:var(--blue)}
+[open]>summary::after{content:"−"}
+details p{padding:0 36px 22px 0;color:#ccd2de;max-width:40em}
+.end{background:var(--blue);color:var(--dark);padding-top:clamp(48px,6vw,80px);overflow:hidden}
+.end .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:end}
+.end .txt{padding-bottom:clamp(48px,7vw,92px)}.end .row{margin-top:26px}
+.end .main{background:var(--dark);color:#fff}.end .main:hover{background:#1c2a55}.end .line{border-color:var(--dark)}.end .line:hover{background:#070d1f1f}
+.end .pal{width:clamp(190px,24vw,280px);margin-bottom:6px}
 .wave{transform-origin:262px 190px;animation:w 2.6s ease-in-out infinite}
 @keyframes w{0%,50%,100%{transform:rotate(0)}12%,36%{transform:rotate(-13deg)}24%{transform:rotate(7deg)}}
-
-/* можливості */
-.feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,5vw,72px);align-items:center;margin-top:28px;border-radius:40px;padding:clamp(26px,4.5vw,60px);background:var(--c)}
-.feat p{margin-top:12px;color:#33435f;max-width:30em}
-.feat h3{font-size:clamp(26px,2.9vw,34px);line-height:1.15}
-.feat .art{width:92px;margin-bottom:16px}
-.pic{justify-self:center;width:min(100%,370px);border-radius:20px;border:8px solid #fff;box-shadow:0 14px 30px rgb(50 50 80/.18)}
-.flip .pic{order:2}
-
-/* де зберігаються записи */
-.store{background:#ffd873}
-.quad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:38px clamp(28px,5vw,72px);margin-top:40px}
-.quad>div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:20px;align-items:start}
-.quad p{margin-top:8px;color:#3b3d49}
-
-/* встановлення */
-.lead{margin-top:14px;color:var(--mut);max-width:36em}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
-.tabs button{min-height:50px;padding:10px 22px;border-radius:25px;border:0;background:#e3f1fc;color:var(--ink);font:800 17px/1.2 Nunito,system-ui,sans-serif;cursor:pointer}
-.tabs button:hover{background:#cfe6f9}
-.tabs button[aria-selected=true]{background:var(--ink);color:#fff}
-.panel{margin-top:32px}
-.steps{list-style:none;padding:0;counter-reset:s;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
-.steps li{counter-increment:s}
-.steps li::before{content:counter(s);display:grid;place-items:center;width:56px;height:56px;border-radius:50%;font-weight:850;font-size:26px;margin-bottom:14px;background:var(--n)}
-.steps li:nth-child(1){--n:#bfe3fb}.steps li:nth-child(2){--n:#ffd873}.steps li:nth-child(3){--n:#ffc3ad}.steps li:nth-child(4){--n:#bfe8cf}
-.steps b{display:block;margin-bottom:4px;font-weight:800;line-height:1.3}
-.steps span{color:var(--mut);font-size:17px}
-.inst .main{margin-top:36px}
-.js [role=tabpanel][hidden]{display:none}
-.panel>h3{margin-bottom:18px}.js .panel>h3{display:none}
-
-/* питання */
-.faq{background:#fff1e6}
-.faq .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:28px 60px;align-items:start}
-details{background:#fff;border-radius:22px;padding:0 24px}details+details{margin-top:12px}
-summary{cursor:pointer;font-weight:800;padding:18px 0;font-size:19px}
-details p{padding:0 0 20px;color:var(--mut)}
-
-/* завершення */
-.end{position:relative;background:linear-gradient(#ffe0c2,#ffc4a8);padding-bottom:0;overflow:hidden}
-.end .row{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:24px;align-items:end}
-.end .in{position:relative}
-.end .txt{padding-bottom:150px}.end .txt p{margin:12px 0 26px}
-.end .land{height:190px;overflow:visible}
-.end .pal{position:relative;margin-bottom:14px}
-footer{position:relative;background:#2f6f4a;color:#fff;padding:22px max(5vw,18px);font-size:16px}
-footer div{display:flex;flex-wrap:wrap;gap:8px 26px}footer span{margin-right:auto}
-footer :focus-visible{outline-color:#fff}
-
-@media(max-width:900px){
- .stage{grid-template-columns:minmax(0,1fr);gap:0}.say{padding:16px 0 0}
- .scene{height:470px;width:100%;max-width:520px;margin:0 auto}
- .cloud{display:none}.sun{top:auto;bottom:300px;right:-40px;width:120px;height:120px}
- .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
- .faq .in{grid-template-columns:minmax(0,1fr)}
-}
-@media(max-width:640px){
- .feat,.quad{grid-template-columns:minmax(0,1fr)}.flip .pic{order:0}
- .feat{border-radius:30px}.quad>div{grid-template-columns:64px minmax(0,1fr);gap:16px}
- .steps{grid-template-columns:minmax(0,1fr);gap:24px}
- .steps li{padding-left:74px;position:relative;min-height:56px}.steps li::before{position:absolute;left:0;top:0}
- nav a:not(.logo):not(.keep){display:none}
- .go .btn{width:100%}.scene{height:370px}.sun{bottom:225px;width:84px;height:84px;right:-22px;box-shadow:0 0 0 16px rgb(255 226 140/.45)}.land{height:230px}
- .end .row{grid-template-columns:minmax(0,1fr)}.end .txt{padding-bottom:0}.end .pal{width:200px;margin-inline:auto}
-}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.wave{animation:none}}
+footer{padding-block:34px;font-size:15px;color:var(--soft)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}footer a{display:inline-block;padding-block:8px;margin-right:20px}
+@media(max-width:760px){nav{display:none}header .btn{margin-left:auto}}
+@media(max-width:640px){.end .wrap{grid-template-columns:minmax(0,1fr)}.end .txt{padding-bottom:0}.end .pal{margin-inline:auto}.week button{min-height:80px}.week b{font-size:18px}}
+@media(max-width:380px){.pick{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<header class="band hero"><div class="sun"></div><svg class="cloud" style="left:44%;top:96px" viewBox="0 0 150 62" aria-hidden="true"><path d="M26 60a22 22 0 0 1 2-44 34 34 0 0 1 62-2 24 24 0 0 1 36 20 14 14 0 0 1-2 26z" fill="#fff"/></svg><svg class="cloud" style="right:22%;top:170px;width:104px" viewBox="0 0 150 62" aria-hidden="true"><path d="M26 60a22 22 0 0 1 2-44 34 34 0 0 1 62-2 24 24 0 0 1 36 20 14 14 0 0 1-2 26z" fill="#fff"/></svg><svg class="land" viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<path d="M0 120q220-110 460-30t440-40 540 30v220H0z" fill="#b9e0b0"/><path d="M0 190q300-100 640-30t800-50v190H0z" fill="#8fcf97"/><g transform="translate(560 172) scale(0.8)"><path d="M0 0v-46" stroke="#8a5a3c" stroke-width="9" stroke-linecap="round"/><circle cy="-70" r="34" fill="#57ad75"/><path d="M8-103a34 34 0 0 1-22 63 40 40 0 0 0 22-63z" fill="#3f9461"/></g><g transform="translate(620 176) scale(1.1)"><path d="M0 0v-46" stroke="#8a5a3c" stroke-width="9" stroke-linecap="round"/><circle cy="-70" r="34" fill="#57ad75"/><path d="M8-103a34 34 0 0 1-22 63 40 40 0 0 0 22-63z" fill="#3f9461"/></g><g transform="translate(1330 136) scale(0.9)"><path d="M0 0v-46" stroke="#8a5a3c" stroke-width="9" stroke-linecap="round"/><circle cy="-70" r="34" fill="#57ad75"/><path d="M8-103a34 34 0 0 1-22 63 40 40 0 0 0 22-63z" fill="#3f9461"/></g><g transform="translate(90 176) scale(1)"><path d="M0 0v-46" stroke="#8a5a3c" stroke-width="9" stroke-linecap="round"/><circle cy="-70" r="34" fill="#57ad75"/><path d="M8-103a34 34 0 0 1-22 63 40 40 0 0 0 22-63z" fill="#3f9461"/></g>
-<path d="M0 236q360-70 760-14t680-30v108H0z" fill="#66b67c"/><path d="M250 226v34" stroke="#2f7a4c" stroke-width="4"/><g fill="#ff8f7a"><circle cx="242" cy="226" r="7"/><circle cx="258" cy="226" r="7"/><circle cx="250" cy="218" r="7"/><circle cx="250" cy="234" r="7"/></g><circle cx="250" cy="226" r="5" fill="#fff3c4"/><path d="M300 236v34" stroke="#2f7a4c" stroke-width="4"/><g fill="#fff"><circle cx="292" cy="236" r="7"/><circle cx="308" cy="236" r="7"/><circle cx="300" cy="228" r="7"/><circle cx="300" cy="244" r="7"/></g><circle cx="300" cy="236" r="5" fill="#fff3c4"/><path d="M470 222v34" stroke="#2f7a4c" stroke-width="4"/><g fill="#ffd257"><circle cx="462" cy="222" r="7"/><circle cx="478" cy="222" r="7"/><circle cx="470" cy="214" r="7"/><circle cx="470" cy="230" r="7"/></g><circle cx="470" cy="222" r="5" fill="#fff3c4"/><path d="M1390 230v34" stroke="#2f7a4c" stroke-width="4"/><g fill="#fff"><circle cx="1382" cy="230" r="7"/><circle cx="1398" cy="230" r="7"/><circle cx="1390" cy="222" r="7"/><circle cx="1390" cy="238" r="7"/></g><circle cx="1390" cy="230" r="5" fill="#fff3c4"/></svg><div class="in">
-  <nav aria-label="Головне меню">
-    <a class="logo" href="#"><img src="../icon-192.png" alt="" width="40" height="40">JPlanner</a>
-    <a href="#features">Можливості</a><a href="#storage">Ваші записи</a><a class="keep" href="#install">Встановлення</a>
-  </nav>
-  <div class="stage">
-    <div class="say">
-      <h1>Привіт! Допоможу спланувати ваш рік</h1>
-      <p>Я JPlanner, календар на 12 місяців. Записуйте справи, зустрічі та мрії про відпустку, а я триматиму їх разом, на телефоні й комп'ютері.</p>
-      <div class="go">
-        <a class="btn main" href="../index.html#install" data-install>Встановити JPlanner</a>
-        <a class="btn ghost" href="../index.html">Спробувати в браузері</a>
-      </div>
-      <p class="note">Магазин застосунків не потрібен.</p>
+<header><div class="wrap">
+  <a class="mark" href="#"><img src="../icon-192.png" width="32" height="32" alt="">JPlanner</a>
+  <nav aria-label="Розділи"><a href="#try">Спробувати</a><a href="#features">Можливості</a><a href="#storage">Твої записи</a><a href="#faq">Питання</a></nav>
+  <a class="btn main" href="#install">Встановити</a>
+</div></header>
+<main>
+<section class="hero"><div class="wrap">
+  <div>
+    <h1>Весь твій рік в одному календарі</h1>
+    <p>JPlanner тримає разом завдання, події та плани на 12 місяців. Працює на телефоні й комп'ютері, навіть без інтернету.</p>
+    <div class="row"><a class="btn main" href="../index.html#install" data-install>Встановити JPlanner</a><a class="btn line" href="../index.html">Відкрити в браузері</a></div>
+  </div>
+  <div class="month" aria-hidden="true"><div class="cubes" id="cubes"></div><p>Натисни на день, і він засвітиться</p></div>
+</div></section>
+
+<section class="try band" id="try"><div class="wrap">
+  <div class="top"><h2>Сплануй тиждень просто тут</h2><p>Вибери день і додай справу. Спробуй поставити на один день тренування й кіно: планер помітить, що вони накладаються.</p></div>
+  <div class="demo">
+    <div class="week" id="week" role="group" aria-label="День тижня"></div>
+    <div class="cols">
+      <div><h3>Що додати?</h3><div class="pick" id="pick"></div>
+        <form id="own"><input type="text" id="ownText" maxlength="60" placeholder="Або впиши своє" aria-label="Своя справа" autocomplete="off"><button class="btn main">Додати</button></form>
+        <p id="say" role="status"></p></div>
+      <div><h3 id="dayName"></h3><ul class="list" id="list"></ul></div>
     </div>
-    <div class="scene"><svg class="pal" viewBox="0 0 340 420" aria-hidden="true">
-<ellipse cx="166" cy="404" rx="118" ry="12" fill="#1d4a33" opacity=".28"/>
+    <noscript><p>Щоб спробувати планер тут, увімкни JavaScript.</p></noscript>
+  </div>
+  <p class="under">Це проба: записи звідси не зберігаються. <a href="../index.html">Відкрити справжній планер</a></p>
+</div></section>
+
+<section class="band" id="features"><div class="wrap">
+  <h2>Кожна справа має свій колір</h2>
+  <p class="lede">Глянь на місяць, і одразу видно, де робота, а де відпочинок.</p>
+  <ul class="kinds"><li style="--c:var(--orange)"><svg class="art" viewBox="0 0 200 120" aria-hidden="true"><rect x="52" y="22" width="96" height="76" rx="12" fill="#1d1a16"/><g fill="none" stroke-linecap="round" stroke-width="6"><path d="M66 44l6 6 11-12M66 72l6 6 11-12" stroke="#ffa24a"/><path d="M98 45h34M98 73h24" stroke="#ffd9b4"/></g></svg><h3>Завдання</h3><p>Познач виконане. Забуте планер покаже як прострочене.</p></li><li style="--c:var(--green)"><svg class="art" viewBox="0 0 200 120" aria-hidden="true"><circle cx="100" cy="60" r="42" fill="#56e6a0"/><circle cx="100" cy="60" r="32" fill="#0c1f17"/><path d="M100 40v21l14 9" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Події</h3><p>Час початку, кінець і тривалість.</p></li><li style="--c:var(--blue)"><svg class="art" viewBox="0 0 200 120" aria-hidden="true"><circle cx="140" cy="36" r="13" fill="#ffd36b"/><path d="M22 104 78 34l30 40 18-20 50 50z" fill="#7ba0ff"/><path d="M78 34 60 56l12-3 8 9 9-13z" fill="#fff"/><path d="M126 54l-22 50h72z" fill="#4c6fd0"/></svg><h3>Плани</h3><p>Відпустка чи дача, навіть за 11 місяців.</p></li><li style="--c:var(--pink)"><svg class="art" viewBox="0 0 200 120" aria-hidden="true"><path d="M100 18c28 0 46 17 46 39 0 16-13 22-25 21-11-1-15 5-12 13 3 9-2 14-10 14-25 0-45-21-45-44s18-43 46-43z" fill="#ff5c93"/><circle cx="78" cy="50" r="8" fill="#ffd36b"/><circle cx="101" cy="37" r="8" fill="#56e6a0"/><circle cx="125" cy="51" r="8" fill="#7ba0ff"/><circle cx="76" cy="76" r="8" fill="#fff"/></svg><h3>Свої типи</h3><p>«Спорт», «Навчання» і будь-який колір.</p></li></ul>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap duo">
+  <article style="--c:var(--green)"><div class="phone"><img src="day.jpg" width="780" height="1688" loading="lazy" alt="День у планері: дві справи перетинаються за часом, одне завдання прострочене"></div>
+    <div><h2>Попередить, якщо справи накладаються</h2><p>Дві зустрічі на той самий час планер позначить в обох записах. А забуті завдання з минулих днів збере в окремий список.</p></div></article>
+  <article style="--c:var(--pink)"><div class="phone"><img src="form.jpg" width="780" height="1688" loading="lazy" alt="Новий запис: тренування щотижня до кінця планера"></div>
+    <div><h2>Запиши раз, решту він повторить</h2><p>Щодня або щотижня до кінця місяця, щотижня або щомісяця на весь рік. Зручно для тренувань, платежів і прибирання.</p></div></article>
+</div></section>
+
+<section class="keep" id="storage"><div class="wrap">
+  <h2>Записи завжди з тобою</h2>
+  <ul>
+    <li class="k1"><h3>На всіх твоїх пристроях</h3><p>Створи особистий профіль з email і паролем. Записи синхронізуються самі, а інші користувачі їх не бачать.</p></li>
+    <li class="k0"><h3>Або лише в цьому браузері</h3><p>Без реєстрації. Але якщо очистити дані браузера, записи зникнуть. Коли вперше ввійдеш у новий профіль, вони перенесуться туди.</p></li>
+    <li class="k2"><h3>Навіть без інтернету</h3><p>Після першого входу планер відкривається й у літаку. Зміни синхронізуються, коли зв'язок повернеться.</p></li>
+    <li class="k3"><h3>У PDF, на фото чи в іншому календарі</h3><p>Збережи місяць, щоб надрукувати чи надіслати. Файл .ics перенесе всі записи в Google або Apple Календар.</p></li>
+  </ul></div>
+  <img class="wide" src="desktop.jpg" width="2560" height="1440" loading="lazy" alt="Планер на комп'ютері: сітка місяця й справи на обраний день">
+</section>
+
+<section class="band" id="install"><div class="wrap">
+  <h2>Встанови за хвилину</h2>
+  <p class="lede">Магазин застосунків не потрібен, вистачить браузера.</p>
+  <div class="tabs" role="tablist" aria-label="Твій пристрій" hidden><button role="tab" id="t-ios" aria-controls="p-ios">iPhone, iPad</button><button role="tab" id="t-android" aria-controls="p-android">Android</button><button role="tab" id="t-pc" aria-controls="p-pc">Комп'ютер</button></div>
+  <div class="pane" role="tabpanel" id="p-ios" aria-labelledby="t-ios" style="--c:var(--pink)"><div><h3>На iPhone через Safari</h3><p>JPlanner стане на початковий екран поруч з іншими застосунками. Якщо ти зараз в Instagram чи Telegram, спершу відкрий цей сайт у Safari.</p><a class="btn" href="../index.html#install" data-install>Встановити JPlanner</a></div><ol><li><p><b>Відкрий планер у Safari.</b> Кнопка «Встановити» веде саме туди.</p></li><li><p><b>Натисни «Поділитися».</b> Це квадрат зі стрілкою вгору. Не видно? Спершу натисни «…».</p></li><li><p><b>Вибери «На початковий екран»,</b> а потім «Додати».</p></li><li><p><b>Увійди у JPlanner.</b> Вибери «Особистий профіль», а потім «Немає профілю? Створити».</p></li></ol></div>
+  <div class="pane" role="tabpanel" id="p-android" aria-labelledby="t-android" style="--c:var(--green)"><div><h3>На Android через Chrome</h3><p>Натисни кнопку, і браузер сам запропонує встановлення.</p><a class="btn" href="../index.html#install" data-install>Встановити JPlanner</a></div><ol><li><p><b>Натисни «Встановити»</b> тут або в планері.</p></li><li><p><b>Нічого не з'явилося?</b> Відкрий меню «⋮» і вибери «Встановити застосунок» або «Додати на головний екран».</p></li><li><p><b>Підтвердь,</b> і значок з'явиться серед застосунків.</p></li><li><p><b>Увійди у JPlanner.</b> Вибери «Особистий профіль», а потім «Немає профілю? Створити».</p></li></ol></div>
+  <div class="pane" role="tabpanel" id="p-pc" aria-labelledby="t-pc" style="--c:var(--orange)"><div><h3>На комп'ютері через Chrome або Edge</h3><p>JPlanner відкриватиметься у власному вікні, без вкладок і рядка адреси.</p><a class="btn" href="../index.html#install" data-install>Встановити JPlanner</a></div><ol><li><p><b>Натисни «Встановити»</b> тут або в планері.</p></li><li><p><b>Нічого не з'явилося?</b> Знайди «Встановити» в адресному рядку або меню браузера.</p></li><li><p><b>Підтвердь,</b> і планер відкриється в окремому вікні.</p></li><li><p><b>Увійди у JPlanner.</b> Вибери «Особистий профіль», а потім «Немає профілю? Створити».</p></li></ol></div>
+</div></section>
+
+<section class="band" id="faq" style="padding-top:0"><div class="wrap faq">
+  <h2>Що варто знати до старту</h2>
+  <div>
+    <details open><summary>Що таке «Спільний пароль» у вікні входу?</summary><p>Це вхід для пристроїв власника планера. Тобі він не потрібен: вибери «Особистий профіль» або «Лише в цьому браузері».</p></details>
+    <details><summary>Чи можна користуватися без встановлення?</summary><p>Так. <a href="../index.html">Відкрий планер у браузері</a>: можливості ті самі.</p></details>
+    <details><summary>Як оновлювати застосунок?</summary><p>Ніяк. Коли є інтернет, JPlanner сам відкриває найновішу версію.</p></details>
+    <details><summary>Як видалити застосунок?</summary><p>Так само, як будь-який інший на твоєму пристрої. Записи в особистому профілі залишаться в хмарі.</p></details>
+  </div>
+</div></section>
+
+<section class="end"><div class="wrap"><div class="txt"><h2>Який день засвітиш першим?</h2><div class="row"><a class="btn main" href="../index.html#install" data-install>Встановити JPlanner</a><a class="btn line" href="../index.html">Відкрити в браузері</a></div></div>
+<svg class="pal" viewBox="0 0 340 420" aria-hidden="true">
+<ellipse cx="166" cy="404" rx="118" ry="12" fill="#050b1c" opacity=".28"/>
 <path d="M128 344v50h-20M206 344v50h20" fill="none" stroke="#1d4f8a" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M68 210q-42 22-26 74" fill="none" stroke="#1d4f8a" stroke-width="16" stroke-linecap="round"/><circle cx="44" cy="292" r="15" fill="#fff" stroke="#1d4f8a" stroke-width="6"/>
 <g class="wave"><path d="M262 190q44-14 46-68" fill="none" stroke="#1d4f8a" stroke-width="16" stroke-linecap="round"/><circle cx="308" cy="112" r="17" fill="#fff" stroke="#1d4f8a" stroke-width="6"/></g>
@@ -153,109 +228,69 @@ footer :focus-visible{outline-color:#fff}
 <circle cx="132" cy="162" r="10" fill="#1d2f4f"/><circle cx="198" cy="162" r="10" fill="#1d2f4f"/><circle cx="135.500" cy="158" r="3.500" fill="#fff"/><circle cx="201.500" cy="158" r="3.500" fill="#fff"/>
 <path d="M144 182q21 26 42 0z" fill="#d94f4a" stroke="#1d2f4f" stroke-width="5" stroke-linejoin="round"/>
 <ellipse cx="106" cy="186" rx="14" ry="9" fill="#ffb9a5"/><ellipse cx="224" cy="186" rx="14" ry="9" fill="#ffb9a5"/>
-<rect x="84" y="236" width="32" height="26" rx="8" fill="#dce8f3"/><rect x="126" y="236" width="32" height="26" rx="8" fill="#ff9a76"/><rect x="168" y="236" width="32" height="26" rx="8" fill="#dce8f3"/><rect x="210" y="236" width="32" height="26" rx="8" fill="#dce8f3"/><rect x="84" y="272" width="32" height="26" rx="8" fill="#ffcf4f"/><rect x="126" y="272" width="32" height="26" rx="8" fill="#dce8f3"/><rect x="168" y="272" width="32" height="26" rx="8" fill="#5fc1a4"/><rect x="210" y="272" width="32" height="26" rx="8" fill="#dce8f3"/><rect x="84" y="308" width="32" height="26" rx="8" fill="#dce8f3"/><rect x="126" y="308" width="32" height="26" rx="8" fill="#a98be0"/><rect x="168" y="308" width="32" height="26" rx="8" fill="#dce8f3"/></svg>
-      <div class="phone"><img src="phone.jpg" width="780" height="1600" alt="Планер на телефоні: місяць із кольоровими позначками записів"></div>
-    </div>
-  </div>
-</div></header>
-
-<main>
-<section class="band" id="features"><div class="in">
-  <h2>Чим я можу допомогти</h2>
-  <div class="feat" style="--c:#d3f1e8">
-    <img class="pic" src="day.jpg" width="680" height="1058" loading="lazy" alt="Записи на 14 січня: дві справи перетинаються за часом, одне завдання прострочене">
-    <div><svg class="art" viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="40" fill="#2b9c87"/><circle cx="46" cy="46" r="29" fill="#fff"/><path d="M46 28v19l13 8" fill="none" stroke="#1d2f4f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Помічу, якщо справи накладаються</h3><p>Дві зустрічі на той самий час? Я попереджу в обох записах. А невиконані завдання з минулих днів зберу в окремий список, щоб вони не загубилися.</p></div>
-  </div>
-  <div class="feat flip" style="--c:#ffe0d1">
-    <img class="pic" src="form.jpg" width="872" height="1058" loading="lazy" alt="Форма нового запису: тренування щотижня до кінця планера">
-    <div><svg class="art" viewBox="0 0 92 92" aria-hidden="true"><path d="M18 46h56" stroke="#1d2f4f" stroke-width="8"/><rect x="14" y="22" width="14" height="48" rx="7" fill="#f0764f"/><rect x="64" y="22" width="14" height="48" rx="7" fill="#f0764f"/><rect x="4" y="31" width="12" height="30" rx="6" fill="#ffb18f"/><rect x="76" y="31" width="12" height="30" rx="6" fill="#ffb18f"/></svg><h3>Повторю за вас</h3><p>Запишіть тренування чи платіж один раз і виберіть, як часто повторювати: щодня або щотижня до кінця місяця, щотижня або щомісяця на весь рік.</p></div>
-  </div>
-  <div class="feat" style="--c:#e8defa">
-    <img class="pic" src="types.jpg" width="872" height="1102" loading="lazy" alt="Вікно типів записів із власним типом «Спорт» і палітрою кольорів">
-    <div><svg class="art" viewBox="0 0 92 92" aria-hidden="true"><path d="M46 8c24 0 40 15 40 34 0 14-11 19-22 18-9-1-13 4-10 12 2 7-2 12-9 12C22 84 6 67 6 46S24 8 46 8z" fill="#8f6bd1"/><circle cx="28" cy="36" r="8" fill="#ffd257"/><circle cx="48" cy="25" r="8" fill="#ff9a76"/><circle cx="68" cy="37" r="8" fill="#fff"/><circle cx="26" cy="58" r="8" fill="#7fd6bd"/></svg><h3>Розфарбую ваш календар</h3><p>Завдання, події та плани вже мають свої кольори. Додайте власні типи, як-от «Спорт» чи «Навчання», у кольорі, який вам до душі.</p></div>
-  </div>
-</div></section>
-
-<section class="band store" id="storage"><div class="in">
-  <h2>Ваші записи лишаються вашими</h2>
-  <div class="quad">
-    <div><svg class="art" viewBox="0 0 92 92" aria-hidden="true"><path d="M24 72a20 20 0 0 1 0-40 26 26 0 0 1 49-4 22 22 0 0 1-2 44z" fill="#fff"/><path d="M46 64V44m-10 9 10-10 10 10" fill="none" stroke="#1f6fc0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h3>На всіх ваших пристроях</h3><p>Створіть особистий профіль з email і паролем. Записи синхронізуються самі, а інші користувачі їх не бачать.</p></div></div>
-    <div><svg class="art" viewBox="0 0 92 92" aria-hidden="true"><rect x="22" y="6" width="48" height="80" rx="12" fill="#1d2f4f"/><rect x="29" y="15" width="34" height="58" rx="5" fill="#fff"/><path d="M46 56 35 44a7 7 0 0 1 11-8 7 7 0 0 1 11 8z" fill="#f0764f"/></svg><div><h3>Або лише в цьому браузері</h3><p>Реєстрація не потрібна. Але якщо очистити дані браузера, записи зникнуть. Коли вперше ввійдете в новий профіль, вони перенесуться туди.</p></div></div>
-    <div><svg class="art" viewBox="0 0 92 92" aria-hidden="true"><path d="M6 44 86 10 66 80 42 60z" fill="#fff"/><path d="M42 60 86 10 34 53l2 27z" fill="#b8d9f3"/></svg><div><h3>Навіть без інтернету</h3><p>Після першого входу планер відкривається й у літаку. Зміни синхронізуються, коли зв'язок повернеться.</p></div></div>
-    <div><svg class="art" viewBox="0 0 92 92" aria-hidden="true"><path d="M20 8h38l18 18v58H20z" fill="#fff"/><path d="M58 8v18h18z" fill="#f0764f"/><path d="M48 36v28m-11-10 11 11 11-11" fill="none" stroke="#1f6fc0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h3>Можна забрати із собою</h3><p>Збережіть місяць у PDF або як фото, щоб надрукувати чи надіслати. Файл .ics перенесе всі записи в Google або Apple Календар.</p></div></div>
-  </div>
-</div></section>
-
-<section class="band inst" id="install"><div class="in">
-  <h2>Встановіть за хвилину</h2>
-  <p class="lead">Виберіть свій пристрій і зробіть чотири прості кроки. JPlanner відкриватиметься в окремому вікні, як звичайний застосунок.</p>
-  <div class="tabs" role="tablist" aria-label="Ваш пристрій" hidden>
-    <button role="tab" id="t-ios" aria-controls="p-ios">iPhone, iPad</button>
-    <button role="tab" id="t-android" aria-controls="p-android">Android</button>
-    <button role="tab" id="t-pc" aria-controls="p-pc">Комп'ютер</button>
-  </div>
-  <div class="panel" role="tabpanel" id="p-ios" aria-labelledby="t-ios"><h3>iPhone, iPad</h3><ol class="steps">
-    <li><b>Відкрийте планер у Safari</b><span>Натисніть кнопку нижче. Якщо ви в Instagram чи Telegram, спершу відкрийте цей сайт у Safari.</span></li>
-    <li><b>Натисніть «Поділитися»</b><span>Це квадрат зі стрілкою вгору. Якщо його не видно, спершу натисніть «…».</span></li>
-    <li><b>Виберіть «На початковий екран»</b><span>Потім натисніть «Додати».</span></li>
-    <li><b>Увійдіть у застосунку</b><span>Відкрийте JPlanner з екрана, виберіть «Особистий профіль» і «Немає профілю? Створити».</span></li>
-  </ol></div>
-  <div class="panel" role="tabpanel" id="p-android" aria-labelledby="t-android"><h3>Android</h3><ol class="steps">
-    <li><b>Відкрийте планер у Chrome</b><span>Натисніть кнопку нижче.</span></li>
-    <li><b>Натисніть «Встановити»</b><span>Планер запропонує це сам. Якщо ні, відкрийте меню «⋮» і виберіть «Встановити застосунок» або «Додати на головний екран».</span></li>
-    <li><b>Підтвердьте</b><span>Значок JPlanner з'явиться серед ваших застосунків.</span></li>
-    <li><b>Увійдіть у застосунку</b><span>Виберіть «Особистий профіль» і «Немає профілю? Створити».</span></li>
-  </ol></div>
-  <div class="panel" role="tabpanel" id="p-pc" aria-labelledby="t-pc"><h3>Комп'ютер</h3><ol class="steps">
-    <li><b>Відкрийте планер у Chrome або Edge</b><span>Натисніть кнопку нижче.</span></li>
-    <li><b>Натисніть «Встановити»</b><span>Планер запропонує це сам. Якщо ні, знайдіть «Встановити» в адресному рядку або меню браузера.</span></li>
-    <li><b>Підтвердьте</b><span>JPlanner відкриється в окремому вікні.</span></li>
-    <li><b>Увійдіть у застосунку</b><span>Виберіть «Особистий профіль» і «Немає профілю? Створити».</span></li>
-  </ol></div>
-  <a class="btn main" href="../index.html#install" data-install>Встановити JPlanner</a>
-</div></section>
-
-<section class="band faq"><div class="in">
-  <h2>Може, ви хотіли запитати</h2>
-  <div>
-  <details><summary>Що таке «Спільний пароль» у вікні входу?</summary><p>Це вхід для пристроїв власника планера. Вам він не потрібен: виберіть «Особистий профіль» або «Лише в цьому браузері».</p></details>
-  <details><summary>Чи можна користуватися без встановлення?</summary><p>Так. <a href="../index.html">Відкрийте планер у браузері</a>: можливості ті самі.</p></details>
-  <details><summary>Як оновлювати застосунок?</summary><p>Нічого робити не треба. Коли є інтернет, JPlanner сам відкриває найновішу версію.</p></details>
-  <details><summary>Як видалити застосунок?</summary><p>Так само, як будь-який інший на вашому пристрої. Записи в особистому профілі залишаться в хмарі.</p></details>
-  </div>
-</div></section>
+<rect x="84" y="236" width="32" height="26" rx="8" fill="#dce8f3"/><rect x="126" y="236" width="32" height="26" rx="8" fill="#ff9a76"/><rect x="168" y="236" width="32" height="26" rx="8" fill="#dce8f3"/><rect x="210" y="236" width="32" height="26" rx="8" fill="#dce8f3"/><rect x="84" y="272" width="32" height="26" rx="8" fill="#ffcf4f"/><rect x="126" y="272" width="32" height="26" rx="8" fill="#dce8f3"/><rect x="168" y="272" width="32" height="26" rx="8" fill="#5fc1a4"/><rect x="210" y="272" width="32" height="26" rx="8" fill="#dce8f3"/><rect x="84" y="308" width="32" height="26" rx="8" fill="#dce8f3"/><rect x="126" y="308" width="32" height="26" rx="8" fill="#a98be0"/><rect x="168" y="308" width="32" height="26" rx="8" fill="#dce8f3"/></svg></div></section>
 </main>
-
-<section class="band end"><svg class="land" viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<path d="M0 120q220-110 460-30t440-40 540 30v220H0z" fill="#f3c79a"/><path d="M0 190q300-100 640-30t800-50v190H0z" fill="#9fcf92"/><g transform="translate(560 172) scale(0.8)"><path d="M0 0v-46" stroke="#8a5a3c" stroke-width="9" stroke-linecap="round"/><circle cy="-70" r="34" fill="#57ad75"/><path d="M8-103a34 34 0 0 1-22 63 40 40 0 0 0 22-63z" fill="#3f9461"/></g><g transform="translate(620 176) scale(1.1)"><path d="M0 0v-46" stroke="#8a5a3c" stroke-width="9" stroke-linecap="round"/><circle cy="-70" r="34" fill="#57ad75"/><path d="M8-103a34 34 0 0 1-22 63 40 40 0 0 0 22-63z" fill="#3f9461"/></g><g transform="translate(1330 136) scale(0.9)"><path d="M0 0v-46" stroke="#8a5a3c" stroke-width="9" stroke-linecap="round"/><circle cy="-70" r="34" fill="#57ad75"/><path d="M8-103a34 34 0 0 1-22 63 40 40 0 0 0 22-63z" fill="#3f9461"/></g><g transform="translate(90 176) scale(1)"><path d="M0 0v-46" stroke="#8a5a3c" stroke-width="9" stroke-linecap="round"/><circle cy="-70" r="34" fill="#57ad75"/><path d="M8-103a34 34 0 0 1-22 63 40 40 0 0 0 22-63z" fill="#3f9461"/></g>
-<path d="M0 236q360-70 760-14t680-30v108H0z" fill="#66b67c"/><path d="M250 226v34" stroke="#2f7a4c" stroke-width="4"/><g fill="#ff8f7a"><circle cx="242" cy="226" r="7"/><circle cx="258" cy="226" r="7"/><circle cx="250" cy="218" r="7"/><circle cx="250" cy="234" r="7"/></g><circle cx="250" cy="226" r="5" fill="#fff3c4"/><path d="M300 236v34" stroke="#2f7a4c" stroke-width="4"/><g fill="#fff"><circle cx="292" cy="236" r="7"/><circle cx="308" cy="236" r="7"/><circle cx="300" cy="228" r="7"/><circle cx="300" cy="244" r="7"/></g><circle cx="300" cy="236" r="5" fill="#fff3c4"/><path d="M470 222v34" stroke="#2f7a4c" stroke-width="4"/><g fill="#ffd257"><circle cx="462" cy="222" r="7"/><circle cx="478" cy="222" r="7"/><circle cx="470" cy="214" r="7"/><circle cx="470" cy="230" r="7"/></g><circle cx="470" cy="222" r="5" fill="#fff3c4"/><path d="M1390 230v34" stroke="#2f7a4c" stroke-width="4"/><g fill="#fff"><circle cx="1382" cy="230" r="7"/><circle cx="1398" cy="230" r="7"/><circle cx="1390" cy="222" r="7"/><circle cx="1390" cy="238" r="7"/></g><circle cx="1390" cy="230" r="5" fill="#fff3c4"/></svg><div class="in"><div class="row">
-  <div class="txt"><h2>Почнімо з першого запису?</h2><p>Наприклад, із чогось приємного на ці вихідні.</p><a class="btn main" href="../index.html#install" data-install>Встановити JPlanner</a></div>
-  <svg class="pal" viewBox="0 0 340 420" aria-hidden="true">
-<ellipse cx="166" cy="404" rx="118" ry="12" fill="#1d4a33" opacity=".28"/>
-<path d="M128 344v50h-20M206 344v50h20" fill="none" stroke="#1d4f8a" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M68 210q-42 22-26 74" fill="none" stroke="#1d4f8a" stroke-width="16" stroke-linecap="round"/><circle cx="44" cy="292" r="15" fill="#fff" stroke="#1d4f8a" stroke-width="6"/>
-<g class=""><path d="M262 190q44-14 46-68" fill="none" stroke="#1d4f8a" stroke-width="16" stroke-linecap="round"/><circle cx="308" cy="112" r="17" fill="#fff" stroke="#1d4f8a" stroke-width="6"/></g>
-<rect x="62" y="62" width="206" height="292" rx="42" fill="#fff"/>
-<path d="M226 62a42 42 0 0 1 42 42v208a42 42 0 0 1-42 42h-24c30-40 40-180 24-292z" fill="#e8f0f8"/>
-<path d="M62 122v-18a42 42 0 0 1 42-42h122a42 42 0 0 1 42 42v18z" fill="#2b80d3"/>
-<rect x="104" y="40" width="18" height="48" rx="9" fill="#ffd257"/><rect x="208" y="40" width="18" height="48" rx="9" fill="#ffd257"/>
-<circle cx="132" cy="162" r="10" fill="#1d2f4f"/><circle cx="198" cy="162" r="10" fill="#1d2f4f"/><circle cx="135.500" cy="158" r="3.500" fill="#fff"/><circle cx="201.500" cy="158" r="3.500" fill="#fff"/>
-<path d="M144 182q21 26 42 0z" fill="#d94f4a" stroke="#1d2f4f" stroke-width="5" stroke-linejoin="round"/>
-<ellipse cx="106" cy="186" rx="14" ry="9" fill="#ffb9a5"/><ellipse cx="224" cy="186" rx="14" ry="9" fill="#ffb9a5"/>
-<rect x="84" y="236" width="32" height="26" rx="8" fill="#dce8f3"/><rect x="126" y="236" width="32" height="26" rx="8" fill="#ff9a76"/><rect x="168" y="236" width="32" height="26" rx="8" fill="#dce8f3"/><rect x="210" y="236" width="32" height="26" rx="8" fill="#dce8f3"/><rect x="84" y="272" width="32" height="26" rx="8" fill="#ffcf4f"/><rect x="126" y="272" width="32" height="26" rx="8" fill="#dce8f3"/><rect x="168" y="272" width="32" height="26" rx="8" fill="#5fc1a4"/><rect x="210" y="272" width="32" height="26" rx="8" fill="#dce8f3"/><rect x="84" y="308" width="32" height="26" rx="8" fill="#dce8f3"/><rect x="126" y="308" width="32" height="26" rx="8" fill="#a98be0"/><rect x="168" y="308" width="32" height="26" rx="8" fill="#dce8f3"/></svg>
-</div></div></section>
-<footer><div class="in"><span>JPlanner. На знімках показано приклади записів.</span><a href="#features">Можливості</a><a href="#install">Встановлення</a><a href="https://github.com/Jons-ms/planner">Код на GitHub</a></div></footer>
+<footer><div class="wrap"><span>JPlanner. На знімках показано приклади записів.</span><div><a href="#try">Спробувати</a><a href="#install">Встановити</a><a href="https://github.com/Jons-ms/planner">Код на GitHub</a></div></div></footer>
 
 <script>
 {
-  document.documentElement.classList.add("js");
+  const $=id=>document.getElementById(id),now=new Date();
+  const el=(t,p,...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+  // ---- Місяць із кубів: справжній поточний місяць ----
+  const y=now.getFullYear(),m=now.getMonth(),n=new Date(y,m+1,0).getDate(),cubes=$("cubes");
+  for(let i=(new Date(y,m,1).getDay()+6)%7;i>0;i--)cubes.append(el("i",{className:"void"}));
+  const lit={2:1,4:0,5:0,8:2,9:3,11:1,13:1,14:1,16:3,18:2,19:0,22:0,23:3,25:2,27:1,28:1,30:3};
+  for(let d=1;d<=n;d++){
+    const c=el("i",{textContent:d,className:(d in lit?"on k"+lit[d]:"")+(d===now.getDate()?" now":"")});
+    c.style.setProperty("--t",d*.03+"s");cubes.append(c);
+  }
+  let next=0;
+  cubes.onclick=e=>{const c=e.target.closest("i:not(.void)");if(!c)return;c.style.setProperty("--t","0s");
+    const today=c.classList.contains("now")?" now":"";
+    c.className=(c.classList.contains("on")?"":"on k"+(next++%4))+today};
+
+  // ---- Проба: тиждень ----
+  const NAMES=["Пн","Вт","Ср","Чт","Пт","Сб","Нд"],KIND=["Подія","План","Завдання","Спорт"];
+  const mon=new Date(y,m,now.getDate()-(now.getDay()+6)%7),day=i=>new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i);
+  const PICK=[["Тренування",3,"18:30","19:30"],["Кіно з друзями",0,"19:00","21:00"],["Оплатити рахунки",2,"",""],["Поїздка за місто",1,"",""]];
+  const plan=[[],[],[],[],[],[],[]];
+  let cur=(now.getDay()+6)%7;
+  plan[cur].push({t:"Кава з другом",k:0,a:"11:00",b:"12:00"},{t:"Полити квіти",k:2,a:"",b:"",did:true});
+  plan[(cur+2)%7].push({t:"Стоматолог",k:0,a:"09:15",b:"10:00"});
+  plan[(cur+4)%7].push({t:"Прибирання",k:2,a:"",b:""},{t:"Дача",k:1,a:"",b:""});
+  const clash=(x,l)=>x.a&&l.some(z=>z!==x&&z.a&&!z.did&&!x.did&&x.a<z.b&&z.a<x.b);
+  const long=i=>{const s=day(i).toLocaleDateString("uk-UA",{weekday:"long",day:"numeric",month:"long"});return s[0].toUpperCase()+s.slice(1)};
+  [...NAMES].forEach((w,i)=>{const b=el("button",{type:"button"});b.onclick=()=>{cur=i;$("say").textContent="";draw()};$("week").append(b)});
+  function draw(){
+    [...$("week").children].forEach((b,i)=>{b.ariaPressed=i===cur;b.ariaLabel=long(i)+", записів: "+plan[i].length;
+      b.replaceChildren(el("small",{textContent:NAMES[i]}),el("b",{textContent:day(i).getDate()}),el("span",{},...plan[i].slice(0,4).map(x=>el("i",{className:"k"+x.k}))))});
+    $("dayName").textContent=long(cur);
+    const l=[...plan[cur]].sort((p,q)=>p.a.localeCompare(q.a));
+    $("list").replaceChildren(...(l.length?l.map(x=>{
+      const c=el("input",{type:"checkbox",checked:!!x.did});
+      c.onchange=()=>{x.did=c.checked;const i=l.indexOf(x);draw();$("list").querySelectorAll("input")[i].focus();$("say").textContent=x.did?"Готово! На одну справу менше.":""};
+      const body=el("span",{},el("b",{textContent:x.t}),el("small",{textContent:(x.a?x.a+"–"+x.b:"Без часу")+" · "+KIND[x.k]}));
+      if(clash(x,l))body.append(el("em",{textContent:"Перетинається за часом з іншим записом"}));
+      return el("li",{},el("label",{className:"k"+x.k+(x.did?" did":"")},c,body))}):[el("li",{className:"free",textContent:"Цей день вільний. Додай щось приємне."})]));
+  }
+  function add(t,k,a,b){
+    if(plan[cur].length>=6)return $("say").textContent="Цей день уже повний. Вибери інший.";
+    if(plan[cur].some(x=>x.t===t))return $("say").textContent="Ця справа вже є на цей день.";
+    const x={t,k,a,b};plan[cur].push(x);draw();
+    $("say").textContent=clash(x,plan[cur])?"Додано, але о цій годині вже є справа.":"Додано на "+NAMES[cur]+".";
+  }
+  PICK.forEach(([t,k,a,b])=>{const p=el("button",{type:"button",className:"k"+k},t,el("small",{textContent:a?a+"–"+b:KIND[k]}));p.onclick=()=>add(t,k,a,b);$("pick").append(p)});
+  $("own").onsubmit=e=>{e.preventDefault();const t=$("ownText").value.trim();if(!t)return $("say").textContent="Впиши назву справи.";add(t,2,"","");$("ownText").value=""};
+  draw();
+
+  // ---- Встановлення ----
   const tabs=[...document.querySelectorAll("[role=tab]")];
-  const pick=(t,focus)=>{tabs.forEach(b=>{const on=b===t;b.ariaSelected=on;b.tabIndex=on?0:-1;document.getElementById(b.getAttribute("aria-controls")).hidden=!on});if(focus)t.focus()};
-  tabs.forEach((b,i)=>{b.onclick=()=>pick(b);
-    b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();pick(tabs[(i+d+tabs.length)%tabs.length],true)}}});
+  const show=(t,focus)=>{tabs.forEach(b=>{const on=b===t;b.ariaSelected=on;b.tabIndex=on?0:-1;document.getElementById(b.getAttribute("aria-controls")).hidden=!on});if(focus)t.focus()};
+  tabs.forEach((b,i)=>{b.onclick=()=>show(b);
+    b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();show(tabs[(i+d+tabs.length)%tabs.length],true)}}});
   document.querySelector(".tabs").hidden=false;
   const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-  pick(document.getElementById(ios?"t-ios":/Android/.test(ua)?"t-android":"t-pc"));
+  show($(ios?"t-ios":/Android/.test(ua)?"t-android":"t-pc"));
   // Якщо браузер дозволяє, встановлюємо прямо звідси; інакше кнопка веде в планер, і він сам показує, що робити
   let ask=null;
   addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e});
